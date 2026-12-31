@@ -71,10 +71,8 @@ jobs:
           WIDTH: ${{ matrix.width }}
           MODE: ${{ matrix.mode }}
       - run: |
-          set -o pipefail
-          REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all | tee "$RUNNER_TEMP/base.log"
-          export MEDIAN=$(awk '/Median render ms:/ {print $NF}' "$RUNNER_TEMP/base.log")
-          test -n "$MEDIAN"
+          export TIMING_FILE="$RUNNER_TEMP/median.txt"
+          REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all
           if [ "$APPROVED" = yes ]; then
             npm run check:browser -- -g compare --update-snapshots=all
           else

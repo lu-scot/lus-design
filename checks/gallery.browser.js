@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { growth } from './policy.js';
@@ -88,6 +89,10 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
   const median = timings.sort((a,b)=>a-b)[Math.floor(timings.length/2)];
   await info.attach('median-ms',{body:String(median)});
   console.log('Median render ms:', median);
-  if (!reference && process.env.MEDIAN)
-    expect(growth(Number(process.env.MEDIAN),median,1.5)).toBe(false);
+  if (reference) writeFileSync(process.env.TIMING_FILE, String(median));
+  else {
+    const previous = Number(readFileSync(process.env.TIMING_FILE, 'utf8'));
+    expect(previous).toBeGreaterThan(0);
+    expect(growth(previous,median,1.5)).toBe(false);
+  }
 });
