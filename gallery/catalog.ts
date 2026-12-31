@@ -24,11 +24,11 @@ export const groups = {
     CodePad: 'CodeSheet',
     TagPromptDialog: 'TagPromptDialog',
     SearchPanel: 'SearchPanel',
-    AppLockScreen: 'AppLockScreen UnlockForm',
-    AppLockSetting: 'AppLockSetting',
-    UpdateDialog: 'UpdateDialog',
-    UpdateCard: 'UpdateCard',
-    UpdateStatus: 'UpdateStatus',
+    AppLockScreen: 'AppLockScreen ControlledAppLockScreen UnlockForm ControlledUnlockForm',
+    AppLockSetting: 'AppLockSetting ControlledAppLockSetting',
+    UpdateDialog: 'UpdateDialog ControlledUpdateDialog',
+    UpdateCard: 'UpdateCard ControlledUpdateCard',
+    UpdateStatus: 'UpdateStatus ControlledUpdateStatus',
     SourcesDialog: 'SourcesDialog',
     MoreActionsPanel: 'MoreActionsPanel PhoneActions'
   },
@@ -57,7 +57,7 @@ export const groups = {
     VideoPlayer: 'VideoPlayer',
     CardVideo: 'CardVideo',
     ExploreVideo: 'ExploreVideo',
-    VirtualGalleryMasonry: 'VirtualGalleryMasonry',
+    VirtualGalleryMasonry: 'VirtualGalleryMasonry ControlledVirtualGalleryMasonry',
     SelectionBar: 'SelectionBar SelectionLayer',
     ExploreCard: 'ExploreCard ExploreCardActions',
     PoolTile: 'PoolTile',
@@ -67,7 +67,7 @@ export const groups = {
     ExploreDetailPanel: 'ExploreDetailPanel ExploreDetailParts ExploreOpenPost PostMoreMenu postLayer'
   },
   Navigazione: {
-    AppMenu: 'AppMenu App AppShell router',
+    AppMenu: 'AppMenu ControlledAppMenu App AppShell router',
     PageTitle: 'PageTitle',
     SettingsMenu: 'SettingsMenu SettingsSubpage',
     GalleryQuickActions: 'GalleryQuickActions',
@@ -153,4 +153,17 @@ export type Entry = (typeof entries)[number];
 export function filterEntries(group: Group, search: string) {
   const q = search.trim().toLowerCase();
   return entries.filter((item) => (q ? item.keywords.includes(q) : item.group === group));
+}
+
+/** One preview per UI. Search for a controlled export to see its host-driven usage. */
+export function playgroundEntry(title: string, search: string) {
+  const entry = entries.find((item) => item.title === title);
+  if (!entry) return;
+  const query = search.trim().toLowerCase();
+  const parts = entry.parts.filter(({ name }) => {
+    const base = name.replace(/^Controlled/, '');
+    if (name === base || !entry.parts.some(part => part.name === base)) return true;
+    return name.toLowerCase().includes(query) && !base.toLowerCase().includes(query);
+  });
+  return { ...entry, parts };
 }

@@ -22,9 +22,7 @@ const biometricSchema = z.object({ ok: z.boolean(), fallback: z.boolean().option
 
 /** Lets the first frame at launch be locked already, before the iPhone answers. */
 const HINT_KEY = 'lus-design.appLock';
-/** The code's length in digits, as `ios/src-tauri/src/lock.rs` accepts it. */
-export const CODE_MIN = 4;
-export const CODE_MAX = 12;
+export { CODE_MAX, CODE_MIN } from './codeLimits';
 
 export const lockAvailable = (): boolean => !!lock && (isIos() || isAndroidApp());
 

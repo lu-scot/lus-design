@@ -1,6 +1,6 @@
 # Integration guide for coding agents
 
-The owner chose a staged migration. Consumers pin the public HTTPS Git commit and commit their lockfile. Version 1.0.0-rc.1 is the integration candidate. Verify parity before adopting 1.0.0. Changes here do not automatically update any consumer.
+The owner chose version 1.0.0 as the first stable integration baseline. Consumers pin the public HTTPS Git commit and commit their lockfile. Verify parity before changing the pin. Changes here do not automatically update any consumer.
 
 ## Find an existing component
 
@@ -50,6 +50,63 @@ export function Search({value, onChange}: {
 See src/api.ts for the typed action contract derived from upstream and stories/Views.stories.tsx for QueryClientProvider, ConfirmProvider and router setup. Configure only the operations a view needs. Missing actions raise an error naming the callback. Provide getFileContentUrl for original media. Supply mediaBase without a trailing slash for relative thumbnails, or use ThumbnailMotion with a direct src. Media elements can load the URLs they receive, including third-party favicons. Copy public/site-logos to the host public directory for source cards.
 
 Browser navigation, clipboard, local settings and media playback still use browser APIs. No native lock or background reporting starts automatically. Provide setLockAction from lus-design/helpers/features/app-lock/appLock for supported native hosts. CodePad handles visual input only. Authentication belongs to the host. Supply optional queueReads only when the host manages read history.
+
+## Lock and update prompts with host state
+
+The owner keeps native actions and persisted choices in the consuming app.
+Search the gallery for `Controlled` to see these imports alongside the standard examples.
+The controlled components take snapshots and callbacks through props. Their
+imports neither create a store nor start queries. The original component
+paths still connect to the library defaults for standalone views and the
+interactive gallery.
+
+Import each component from its own file under
+`lus-design/features/app-lock/` or `lus-design/features/app-update/`.
+
+- Pass `ControlledAppLockScreen` the host's `locked`, `android`, `checking`,
+  `readLocks`, `onUnlocked` and `controls`. Use the same host state for
+  `ControlledAppLockSetting`. Its `LockSettings` type extends the
+  `UnlockControls` used by `ControlledUnlockForm` with the delay in
+  milliseconds and actions to change the locks. Supply the biometric label
+  as `name`, or null when unavailable. The host validates native replies,
+  enforces digit limits and owns cooldowns and launch protection.
+  Use the shared `CodeSheet` for every overlay so only the top keypad
+  accepts input.
+- Pass `ControlledUpdateCard` the host's `place`, `closedVersion`, `close`
+  and update controls. Pass `ControlledUpdateDialog` the same controls
+  plus `notesOpen`. The `UpdateControls` type in `ControlledUpdateStatus`
+  contains the current release, install progress, `setNotesOpen` and
+  the start and restart mutations. Keep polling and the dismissed version
+  in the host so page and menu follow the same release.
+
+## Menu and gallery with host state
+
+The owner keeps routing, search, update checks and saved reading positions
+in the host. The gallery examples still use the connected `AppMenu` and
+`VirtualGalleryMasonry`. Search for their controlled variants to see the imports.
+
+- Import `ControlledAppMenu` from `lus-design/features/shell/ControlledAppMenu`
+  inside the TanStack router. Pass the current `pathname`, `feed`, `detailOpen`,
+  `open`, `setOpen` and `canSwipeOpen`. When rendering gallery or Explore
+  cards, source `open` and `setOpen` from `useAppMenuStore` in
+  `lus-design/helpers/stores/appMenuStore`. The cards read that same store
+  to distinguish a drawer moving the page from scrolling a video out of
+  view. Close on route changes. Handle
+  `onReselect(event, item)` in the host, preserving modified clicks. The
+  settings marker follows `newer`. Both menus render `tip` and only the
+  permanent sidebar renders `notice`.
+- Import `useGalleryMasonry` and `ControlledVirtualGalleryMasonry` from
+  `lus-design/features/library/ControlledVirtualGalleryMasonry`. Call
+  `const layout = useGalleryMasonry(props)` with files, duplicate groups,
+  settling state and column limit. Pass `layout.anchor` to the host's scroll
+  restoration hook alongside the current location and paging callbacks.
+  Render `<ControlledVirtualGalleryMasonry {...props} layout={layout} />` with
+  the same layout so the anchor and tiles share one virtualizer.
+
+The app shell wraps routed content in a single `main` landmark. Hosts
+composing their own shell should keep the menu beside that landmark
+and render the open file and its deferred comments inside it. Settings
+groups the support, privacy and credit links in a named navigation landmark.
 
 ## Verify changes
 

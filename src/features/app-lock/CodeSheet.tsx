@@ -3,7 +3,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { CODE_MAX, CODE_MIN } from './appLock';
+import { CODE_MAX, CODE_MIN } from './codeLimits';
 
 /** The open sheets, the top one last: the lock can open over a code sheet. */
 const openSheets: HTMLElement[] = [];
@@ -65,7 +65,7 @@ export function CodeSheet({
 }
 
 /**
- * Dots and a phone keypad for a code of 4 to 12 digits. A hardware keyboard types into it too.
+ * Dots and a phone keypad for a code of configurable length. A hardware keyboard types into it too.
  * `corner` takes the empty key left of 0, where Face ID sits.
  */
 export function CodePad({
@@ -73,6 +73,8 @@ export function CodePad({
   onChange,
   onSubmit,
   submitLabel,
+  minDigits = CODE_MIN,
+  maxDigits = CODE_MAX,
   busy = false,
   corner
 }: {
@@ -80,13 +82,15 @@ export function CodePad({
   onChange: (value: string) => void;
   onSubmit: () => void;
   submitLabel: string;
+  minDigits?: number;
+  maxDigits?: number;
   busy?: boolean;
   corner?: ReactNode;
 }) {
-  const ready = value.length >= CODE_MIN && !busy;
+  const ready = value.length >= minDigits && value.length <= maxDigits && !busy;
   // Read by the keyboard listener, which is added once.
-  const latest = useRef({ value, onChange, onSubmit, ready });
-  latest.current = { value, onChange, onSubmit, ready };
+  const latest = useRef({ value, onChange, onSubmit, ready, maxDigits });
+  latest.current = { value, onChange, onSubmit, ready, maxDigits };
 
   const pad = useRef<HTMLDivElement>(null);
 
@@ -96,9 +100,9 @@ export function CodePad({
       if (pad.current?.closest<HTMLElement>('.app-lock')?.inert) return;
       // Enter on a focused button outside the pad, such as Cancel, presses that button.
       if (event.key === 'Enter' && event.target instanceof HTMLButtonElement && !pad.current?.contains(event.target)) return;
-      const { value, onChange, onSubmit, ready } = latest.current;
+      const { value, onChange, onSubmit, ready, maxDigits } = latest.current;
       if (/^\d$/.test(event.key)) {
-        if (value.length < CODE_MAX) onChange(value + event.key);
+        if (value.length < maxDigits) onChange(value + event.key);
       } else if (event.key === 'Backspace') {
         onChange(value.slice(0, -1));
       } else if (event.key === 'Enter') {
@@ -113,18 +117,18 @@ export function CodePad({
   }, []);
 
   const press = (digit: string) => {
-    if (value.length < CODE_MAX) onChange(value + digit);
+    if (value.length < maxDigits) onChange(value + digit);
   };
 
   return (
     <div className="app-lock-pad" ref={pad}>
       <div className="app-lock-dots" aria-hidden="true">
-        {Array.from({ length: Math.max(CODE_MIN, value.length) }, (_, index) => (
+        {Array.from({ length: Math.max(minDigits, value.length) }, (_, index) => (
           <span key={index} className={`app-lock-dot${index < value.length ? ' is-filled' : ''}`} />
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        {value.length} of {CODE_MIN} to {CODE_MAX} digits entered
+        {value.length} of {minDigits} to {maxDigits} digits entered
       </p>
       <div className="app-lock-keys">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (

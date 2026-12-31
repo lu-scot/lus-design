@@ -137,6 +137,7 @@ export function actionsFor(name: string): Partial<Actions> {
     getFiles: async () => ({ files: empty ? [] : files, total: empty ? 0 : files.length }),
     getFile: async (id) => files.find((f) => f.id === id) ?? null,
     getFileContentUrl: () => image,
+    releaseOriginal: async () => undefined,
     getFileSourceText: async () => ({ sources }),
     getFileSiteInfo: async () => ({ info: null }),
     getFileTags: async () => ({

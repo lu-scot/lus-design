@@ -1,6 +1,6 @@
 # React modules
 
-GoonCave 4830c132 · 111 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
+GoonCave 4830c132 · 119 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
 
 Import from `lus-design/<path without .tsx>`. App is the default export. Internal components live with their parent.
 
@@ -26,7 +26,13 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [features/app-lock/AppLockScreen.tsx](src/features/app-lock/AppLockScreen.tsx) | `AppLockScreen` |
 | [features/app-lock/AppLockSetting.tsx](src/features/app-lock/AppLockSetting.tsx) | `AppLockSetting` |
 | [features/app-lock/CodeSheet.tsx](src/features/app-lock/CodeSheet.tsx) | `CodeSheet`, `CodePad` |
+| [features/app-lock/ControlledAppLockScreen.tsx](src/features/app-lock/ControlledAppLockScreen.tsx) | `ControlledAppLockScreen` |
+| [features/app-lock/ControlledAppLockSetting.tsx](src/features/app-lock/ControlledAppLockSetting.tsx) | `ControlledAppLockSetting` |
+| [features/app-lock/ControlledUnlockForm.tsx](src/features/app-lock/ControlledUnlockForm.tsx) | `ControlledUnlockForm` |
 | [features/app-lock/UnlockForm.tsx](src/features/app-lock/UnlockForm.tsx) | `UnlockForm` |
+| [features/app-update/ControlledUpdateCard.tsx](src/features/app-update/ControlledUpdateCard.tsx) | `ControlledUpdateCard` |
+| [features/app-update/ControlledUpdateDialog.tsx](src/features/app-update/ControlledUpdateDialog.tsx) | `ControlledUpdateDialog` |
+| [features/app-update/ControlledUpdateStatus.tsx](src/features/app-update/ControlledUpdateStatus.tsx) | `ControlledUpdateStatus` |
 | [features/app-update/ReleaseNotes.tsx](src/features/app-update/ReleaseNotes.tsx) | `ReleaseNotes` |
 | [features/app-update/UpdateCard.tsx](src/features/app-update/UpdateCard.tsx) | `UpdateCard` |
 | [features/app-update/UpdateDialog.tsx](src/features/app-update/UpdateDialog.tsx) | `UpdateDialog` |
@@ -75,6 +81,7 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [features/file-detail/VideoPlayer.tsx](src/features/file-detail/VideoPlayer.tsx) | `sliderProgress`, `VideoPlayer` |
 | [features/games/GamesView.tsx](src/features/games/GamesView.tsx) | `GamesView` |
 | [features/library/CardVideo.tsx](src/features/library/CardVideo.tsx) | `CardVideo` |
+| [features/library/ControlledVirtualGalleryMasonry.tsx](src/features/library/ControlledVirtualGalleryMasonry.tsx) | `useGalleryMasonry`, `ControlledVirtualGalleryMasonry` |
 | [features/library/EmptyGallery.tsx](src/features/library/EmptyGallery.tsx) | `EmptyGallery`, `CollectionLogos` |
 | [features/library/GalleryCard.tsx](src/features/library/GalleryCard.tsx) | `cardRatio`, `cardLabel`, `GalleryCard` |
 | [features/library/GalleryQuickActions.tsx](src/features/library/GalleryQuickActions.tsx) | `galleryPanelActions`, `galleryFloatingAction` |
@@ -108,6 +115,7 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [features/shell/AppMenu.tsx](src/features/shell/AppMenu.tsx) | `AppMenu` |
 | [features/shell/AppRoutes.tsx](src/features/shell/AppRoutes.tsx) | `GalleryRouteView`, `ExploreRouteView`, `PoolRouteView`, `GamesRouteView`, `SettingsRouteView`, `SettingsIndexRouteView`, `SettingsFileSourcesRouteView`, `SettingsDuplicatesRouteView`, `SettingsAppearanceRouteView`, `SettingsSyncRouteView`, `SettingsTrashRouteView`, `SettingsReportRouteView`, `SettingsExtraRouteView`, `SettingsBlacklistRouteView`, `SettingsShortcutsRouteView`, `SettingsAccountsRouteView`, `SettingsAccountSiteRouteView`, `SettingsAddSiteRouteView`, `SettingsAddSiteStepRouteView`, `SettingsSubscriptionsRouteView` |
 | [features/shell/AppShell.tsx](src/features/shell/AppShell.tsx) | `useAppShellContext`, `AppShell` |
+| [features/shell/ControlledAppMenu.tsx](src/features/shell/ControlledAppMenu.tsx) | `ControlledAppMenu` |
 | [features/shell/FeatureUnavailable.tsx](src/features/shell/FeatureUnavailable.tsx) | `FeatureUnavailable` |
 | [features/shell/LibraryRepairNotice.tsx](src/features/shell/LibraryRepairNotice.tsx) | `LibraryRepairNotice` |
 | [features/shell/OfflineChip.tsx](src/features/shell/OfflineChip.tsx) | `OfflineChip` |

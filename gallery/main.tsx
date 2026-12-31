@@ -34,7 +34,7 @@ import {
 } from '../src';
 import '../dist/styles.css';
 import './style.css';
-import { categories, entries, filterEntries, type Entry, type Group } from './catalog';
+import { categories, playgroundEntry, filterEntries, type Entry, type Group } from './catalog';
 import { Control, initial, variants } from './controls';
 import examples from 'virtual:examples';
 
@@ -185,6 +185,8 @@ function Playground({ entry, close, query }: { entry: Entry; close: () => void; 
       (options.disabled ? ' disabled' : '') +
       ' />',
     WavyProgress: '<WavyProgress label="Avanzamento" read={' + options.progress + '} total={100} />',
+    UnlockForm: '<UnlockForm submitLabel="Unlock" askAtOnce onUnlocked={() => setLocked(false)} />',
+    UpdateStatus: '<UpdateStatus update={update} install={install} />',
     App: '<App />'
   };
   const code =
@@ -323,7 +325,7 @@ function Gallery() {
   const [group, change] = useState<Group>('Controlli');
   const [search, find] = useState('');
   const [selected, show] = useState(() => location.hash.slice(1));
-  const selectedEntry = entries.find((e) => e.title === selected);
+  const selectedEntry = playgroundEntry(selected, search);
   const items = filterEntries(group, search);
   useEffect(() => {
     if (!selectedEntry) return;
@@ -407,7 +409,7 @@ function Gallery() {
         </div>
         {selectedEntry ? (
           <Playground
-            key={selectedEntry.title}
+            key={selectedEntry.title + ':' + selectedEntry.parts.length}
             entry={selectedEntry}
             query={search}
             close={() => {
