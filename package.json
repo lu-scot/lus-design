@@ -25,7 +25,8 @@
     "build": "tsc && vite build",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "catalog": "storybook build"
+    "catalog": "storybook build",
+    "gallery": "vite build --config gallery.config.ts && vite preview --config gallery.config.ts --host 127.0.0.1 --port 6010 --strictPort"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.24",

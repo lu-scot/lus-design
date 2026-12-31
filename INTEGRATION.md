@@ -40,3 +40,11 @@ Browser navigation, clipboard, local settings and media playback still use brows
 ## Verify changes
 
 Test the smallest component and its surrounding flow. Compare mobile and desktop at the same mode, accent, font and data. Include keyboard, touch, loading, empty and error states. Keep sample data synthetic. Never include a real profile, tokens, private media or a production transport in stories.
+
+## Local component gallery
+
+Start `npm run gallery` after `npm ci` and open http://127.0.0.1:6010. Restart the command after edits. The page uses the packaged stylesheet. Run `npm run build` first when changing styles.
+
+The owner chose a category grid with a playground. Search includes the parts of composite components. Click a tile heading to open its playground. Test the live preview, switch widths and select a part to inspect its import and an example when available. Examples taken from the source can refer to values and callbacks supplied by their parent. The preview does not install updates, sign in or sync data. Use synthetic data only. Media and connections are limited to local resources.
+
+Agent choice pending confirmation. The gallery groups related components by scenario and loads complex views in separate frames to isolate the router and action registry. Preview data comes from stories/sample.tsx and gallery/fixtures.ts. The catalog reads INVENTORY.md. After adding exports run `node inventory.mjs`, add their scenarios to gallery/catalog.ts and run `npm test`. The catalog test checks discoverability. Check actual rendering separately.

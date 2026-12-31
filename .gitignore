@@ -3,3 +3,4 @@ storybook-static/
 coverage/
 dist/*.js
 *.log
+gallery-static/

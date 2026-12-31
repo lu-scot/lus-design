@@ -24,6 +24,8 @@
   "include": [
     "src",
     "stories",
-    ".storybook"
+    ".storybook",
+    "gallery",
+    "gallery.config.ts"
   ]
 }
