@@ -1,6 +1,6 @@
 # Integration guide for coding agents
 
-The owner chose a staged migration. Consumers pin the public HTTPS Git commit and commit their lockfile. Version 1.0.0-rc.1 is the integration candidate. Verify parity before adopting 1.0.0. Changes here do not automatically update any consumer.
+The owner chose version 1.0.0 as the first stable integration baseline. Consumers pin the public HTTPS Git commit and commit their lockfile. Verify parity before changing the pin. Changes here do not automatically update any consumer.
 
 ## Find an existing component
 
@@ -105,7 +105,8 @@ in the host. The gallery examples still use the connected `AppMenu` and
 
 The app shell wraps routed content in a single `main` landmark. Hosts
 composing their own shell should keep the menu beside that landmark
-and render the open file and its deferred comments inside it.
+and render the open file and its deferred comments inside it. Settings
+groups the support, privacy and credit links in a named navigation landmark.
 
 ## Verify changes
 

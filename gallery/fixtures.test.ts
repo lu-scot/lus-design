@@ -2,6 +2,7 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { View } from '../stories/sample';
+import { router } from '../src/router';
 import { expect, it, vi } from 'vitest';
 import { actionsFor } from './fixtures';
 import { needsDuplicateRescan } from '../src/features/library/galleryDuplicateStacks';
@@ -22,7 +23,7 @@ it('keeps preferences local to each preview', async () => {
   expect((await right.getExtraSettings!()).starsEnabled).toBe(true);
 });
 
-it('keeps file details and their comments in the main landmark', async () => {
+it('keeps landmarks for deferred file comments and Settings support links', async () => {
   vi.stubGlobal('IntersectionObserver', class {
     constructor(private callback: (entries: { isIntersecting: boolean; target: Element }[]) => void) {}
     observe(target: Element) { this.callback([{ isIntersecting: true, target }]); }
@@ -43,6 +44,14 @@ it('keeps file details and their comments in the main landmark', async () => {
     });
     expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(comments?.closest('main')).toBe(host.querySelector('main'));
+    await router.navigate({ to: '/app/settings' });
+    const support = await vi.waitFor(() => {
+      const link = host.querySelector('a[href$="/support.html"]');
+      expect(link).not.toBeNull();
+      return link;
+    });
+    const section = support?.closest('main nav[aria-label="Support and credits"]');
+    expect(section?.querySelectorAll('a')).toHaveLength(4);
   } finally {
     root.unmount();
     vi.unstubAllGlobals();

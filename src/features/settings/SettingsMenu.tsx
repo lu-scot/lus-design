@@ -160,7 +160,7 @@ export function SettingsMenu() {
           </Link>
         ))}
       </div>
-      <footer className="mt-3 text-center text-xs text-muted-foreground">
+      <nav aria-label="Support and credits" className="mt-3 text-center text-xs text-muted-foreground">
         <a
           href="https://lu-scot.github.io/gooncave/support.html"
           rel="noreferrer"
@@ -176,7 +176,7 @@ export function SettingsMenu() {
           Logo by <a className="underline" href="https://www.instagram.com/laskystar/" rel="noreferrer">laskystar</a>.
           {' '}Inspired by <a className="underline" href="https://github.com/clynamic/e1547" rel="noreferrer">e1547</a>.
         </p>
-      </footer>
+      </nav>
     </div>
   );
 }
