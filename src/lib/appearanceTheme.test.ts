@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 import { Hct } from '@material/material-color-utilities';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ACCENT_IDS } from './accents';
-import { ACCENT_TOKEN_ROLES, accentScheme, applyAppearance } from './appearanceTheme';
+import { ACCENT_TOKEN_ROLES, accentScheme, applyAppearance, applyTheme } from './appearanceTheme';
 
 import { useAppearanceStore } from '../stores/appearanceStore';
 
@@ -74,4 +74,30 @@ describe('applyAppearance', () => {
     // The same colour has a darker tone on a light page.
     expect(root.style.getPropertyValue('--primary')).not.toBe(darkPrimary);
   });
+});
+
+it('applies host colour changes without changing the saved gallery theme', () => {
+  const saved = useAppearanceStore.getState();
+  const root = document.documentElement;
+  const colours = new Set<string>();
+  for (const dark of [true, false]) {
+    for (const accent of ACCENT_IDS) {
+      applyTheme({ accent, dark });
+      expect(root.classList.contains('dark')).toBe(dark);
+      colours.add(root.style.getPropertyValue('--primary'));
+    }
+  }
+  expect(colours.size).toBe(ACCENT_IDS.length * 2);
+  expect(useAppearanceStore.getState()).toBe(saved);
+});
+
+it('writes a valid HSL triple even when an accent role becomes neutral', () => {
+  const ring = vi.spyOn(ACCENT_TOKEN_ROLES, '--ring').mockReturnValue(grey(100));
+  try {
+    applyTheme({ dark: false, accent: 'blue' });
+    expect(document.documentElement.style.getPropertyValue('--ring')).toBe('0.0 0.0% 100.0%');
+  } finally {
+    ring.mockRestore();
+    applyAppearance();
+  }
 });

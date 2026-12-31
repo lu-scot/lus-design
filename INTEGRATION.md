@@ -1,12 +1,26 @@
 # Integration guide for coding agents
 
-The owner chose an independent export. GoonCave continues to own its UI until parity and public build access are verified. Changes here do not automatically update GoonCave.
+The owner chose a staged migration. Consumers pin the public HTTPS Git commit and commit their lockfile. Version 1.0.0-rc.1 is the integration candidate. Verify parity before adopting 1.0.0. Changes here do not automatically update any consumer.
 
 ## Find an existing component
 
 Search INVENTORY.md for the component or its parent before creating a control. The original frontend/src path maps directly to src. For instance, import PanelChoice from `lus-design/features/shell/SearchPanel`. Nested private parts stay in their parent. Shared controls and theme helpers also have named exports from `lus-design`. Use `lus-design/helpers/lib/haptics` for a TypeScript helper. Keep event handlers and labels in the host.
 
 Use the light, dark and system modes and the accent identifiers in src/lib/accents.ts. Keep the token definitions in src/index.css and the component selectors in src/app.css. Shared CSS includes animations, breakpoint rules, safe areas and reduced motion. Install listenForPresses once for standalone legacy .btn controls and call its returned cleanup on teardown. AppShell already installs it.
+
+## Host CSS and theme
+
+The owner chose one stylesheet pipeline per consumer. Load `lus-design/styles.css` once for the complete precompiled bundle. Alternatively, with the Tailwind 4 plugin, compile the following in a single stylesheet beside the host sources.
+
+```css
+@import "lus-design/base.css";
+@import "lus-design/components.css";
+@source ".";
+```
+
+The base entry provides Bricolage Grotesque, tokens, global defaults and Tailwind utilities from the library. Add the components entry for custom controls such as Switch and application layouts. The last line adds utilities found only in the host. Remove separate font, Tailwind and precompiled imports when using this pipeline.
+
+If the host owns appearance preferences, import `applyTheme` from `lus-design/helpers/lib/theme`. Call `applyTheme({ accent, dark })` before first paint and when the host changes either value. Resolve system mode in the host. This entry does not initialize a second preference store or subscribe to system settings. Standalone previews keep `applyAppearance()` and the built-in store.
 
 ## Supply data
 

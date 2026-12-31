@@ -1,0 +1,3 @@
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
+@import "./index.css";
+@source "./**/*.{ts,tsx}";

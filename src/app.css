@@ -1,19 +1,10 @@
-@reference "./index.css";
-
 /* Custom selectors complementing Tailwind utilities. Class names preserved
    so JSX can keep `className="gallery-card"`, etc. */
 
 /* === Bootstrap compatibility shim ===
    Lets legacy class names (btn, card, form-control, row, col-*, table, ...)
    keep rendering without bringing Bootstrap CSS along. Each rule maps to
-   Tailwind utilities via @apply so the design tokens come from index.css.
-
-   Note for shadcn CLI: components.json has `tailwind.config: ""` because
-   Tailwind v4 is CSS-first — the design system is declared in
-   src/index.css via @theme, not in a JS config file. The @reference
-   directive above is the v4 mechanism that lets @apply resolve utilities
-   across separate CSS files. Without it the build fails with
-   "Cannot apply unknown utility class". */
+   Tailwind utilities via @apply so the design tokens come from index.css. */
 @layer components {
   /* Buttons */
   .btn {
