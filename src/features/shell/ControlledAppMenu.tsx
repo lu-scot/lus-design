@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Compass, History, Images, Rss, Settings, X, type LucideIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 import type { ExploreFeed } from '../../api';
 import { DialogPortal, DialogOverlay } from '../../components/ui/dialog';
@@ -28,6 +28,13 @@ const SETTINGS_ITEM: MenuItem = {
 
 // Keep in step with the width at which app.css keeps the menu showing.
 const PERMANENT_MENU = '(min-width: 1024px)';
+const isPermanent = () => window.matchMedia(PERMANENT_MENU).matches;
+const subscribe = (changed: () => void) => {
+  const media = window.matchMedia(PERMANENT_MENU);
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+};
+
 /** Scrolling drifts sideways too; the swipe has to lead by this. */
 const SWIPE_DOMINANCE = 2;
 
@@ -116,8 +123,9 @@ export function ControlledAppMenu({
   setOpen: (open: boolean) => void;
   canSwipeOpen: boolean;
 }) {
+  const permanent = useSyncExternalStore(subscribe, isPermanent);
   const { mounted, attach } = useFingerOpening({
-    open,
+    open: open && !permanent,
     setOpen,
     axis: 'x',
     opensToward: 1,
@@ -125,7 +133,7 @@ export function ControlledAppMenu({
     canDrag: (target, isOpen) =>
       isOpen ||
       (canSwipeOpen &&
-        !window.matchMedia(PERMANENT_MENU).matches &&
+        !permanent &&
         !document.querySelector('[role="dialog"]') &&
         !startsInSidewaysScrolled(target)),
     layers: (size) => {
@@ -149,13 +157,8 @@ export function ControlledAppMenu({
   // A phone turned sideways can cross the width: the drawer's trap would stay
   // on with the drawer itself gone.
   useEffect(() => {
-    const permanent = window.matchMedia(PERMANENT_MENU);
-    const close = () => {
-      if (permanent.matches) setOpen(false);
-    };
-    permanent.addEventListener('change', close);
-    return () => permanent.removeEventListener('change', close);
-  }, [setOpen]);
+    if (permanent && open) setOpen(false);
+  }, [open, permanent, setOpen]);
 
   return (
     <>

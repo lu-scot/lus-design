@@ -87,7 +87,11 @@ in the host. The gallery examples still use the connected `AppMenu` and
 
 - Import `ControlledAppMenu` from `lus-design/features/shell/ControlledAppMenu`
   inside the TanStack router. Pass the current `pathname`, `feed`, `detailOpen`,
-  `open`, `setOpen` and `canSwipeOpen`. Close on route changes. Handle
+  `open`, `setOpen` and `canSwipeOpen`. When rendering gallery or Explore
+  cards, source `open` and `setOpen` from `useAppMenuStore` in
+  `lus-design/helpers/stores/appMenuStore`. The cards read that same store
+  to distinguish a drawer moving the page from scrolling a video out of
+  view. Close on route changes. Handle
   `onReselect(event, item)` in the host, preserving modified clicks. The
   settings marker follows `newer`. Both menus render `tip` and only the
   permanent sidebar renders `notice`.

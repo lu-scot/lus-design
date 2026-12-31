@@ -1,5 +1,5 @@
 import { ScanFace } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { CodePad } from './CodeSheet';
 
@@ -100,20 +100,31 @@ export function ControlledUnlockForm({
     }
   };
 
+  const askWhenDrawn = useEffectEvent(askBiometry);
   useEffect(() => {
     if (!askAtOnce || !faceLock) return;
-    // Face ID only answers an app on screen; the lock is drawn while the app is away.
+    let frame: number | undefined;
+    const cancel = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
     const ask = () => {
+      cancel();
       if (asked.current || document.visibilityState !== 'visible') return;
-      // Once per showing: a failed Face ID leaves the code field for the person.
-      asked.current = true;
       // Two frames: the iPhone's cover goes when Face ID is asked, so the lock must be drawn by then.
-      requestAnimationFrame(() => requestAnimationFrame(() => void askBiometry()));
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          frame = undefined;
+          asked.current = true;
+          void askWhenDrawn();
+        });
+      });
     };
     ask();
     document.addEventListener('visibilitychange', ask);
-    return () => document.removeEventListener('visibilitychange', ask);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      cancel();
+      document.removeEventListener('visibilitychange', ask);
+    };
   }, [askAtOnce, faceLock]);
 
   const submit = async () => {

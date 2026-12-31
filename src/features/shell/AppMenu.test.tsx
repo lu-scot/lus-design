@@ -26,6 +26,12 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 let root: ReturnType<typeof createRoot>;
+const mockSidebar = (permanent: boolean) => {
+  const media = window.matchMedia('(min-width: 1024px)');
+  const wide = vi.spyOn(media, 'matches', 'get').mockReturnValue(permanent);
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  return { media, wide };
+};
 const setOpen = vi.fn();
 const onReselect = vi.fn();
 const render = (open: boolean, detailOpen = false) => act(() => root.render(
@@ -47,6 +53,7 @@ afterEach(async () => {
 });
 
 it('limits the notice to the sidebar and closes on reselect without clearing a detail', async () => {
+  mockSidebar(false);
   const button = document.body.appendChild(document.createElement('button'));
   button.className = 'app-menu-button';
   await render(true);
@@ -72,9 +79,7 @@ it('limits the notice to the sidebar and closes on reselect without clearing a d
 });
 
 it('yields to sideways scrolling and releases the drawer when the sidebar takes over', async () => {
-  const media = window.matchMedia('(min-width: 1024px)');
-  const wide = vi.spyOn(media, 'matches', 'get').mockReturnValue(false);
-  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  const { media, wide } = mockSidebar(false);
   await render(false);
   const target = document.querySelector('aside')!;
   expect(gesture.canDrag(target, false)).toBe(true);
@@ -88,10 +93,10 @@ it('yields to sideways scrolling and releases the drawer when the sidebar takes 
   expect(page.at(0.25)).toEqual({ transform: 'translateX(50px)' });
   expect(lens.at(0.25)).toEqual(actions.at(0.25));
   expect(scrim.at(0.25)).toEqual({ opacity: 0.25 });
-  media.dispatchEvent(new Event('change'));
+  await act(() => { media.dispatchEvent(new Event('change')); });
   expect(setOpen).not.toHaveBeenCalled();
   wide.mockReturnValue(true);
-  media.dispatchEvent(new Event('change'));
+  await act(() => { media.dispatchEvent(new Event('change')); });
   expect(setOpen).toHaveBeenCalledWith(false);
 });
 
@@ -117,4 +122,15 @@ it('keeps the connected menu wired to its own search reset', async () => {
   await showMenu();
   await reselect();
   expect(document.querySelector('aside [aria-current]')?.textContent).toBe('Settings');
+});
+
+it('never mounts the modal for a desktop open request, even on first render', async () => {
+  mockSidebar(true);
+  await render(true);
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(setOpen).toHaveBeenCalledWith(false);
+  await render(false);
+  await render(true);
+  expect(document.querySelector('.app-menu-scrim')).toBeNull();
+  expect(setOpen).toHaveBeenCalledTimes(2);
 });

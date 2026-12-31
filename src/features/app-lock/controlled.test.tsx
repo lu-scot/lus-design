@@ -48,7 +48,7 @@ const text = () => document.body.textContent;
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'setTimeout', 'clearTimeout'] });
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout'] });
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
   controls = fixture();
@@ -248,4 +248,50 @@ it('routes keyboard input only to the top sheet and restores the underlying form
   expect(document.getElementById('root')?.inert).toBe(true);
   await click('Cancel');
   expect(document.getElementById('root')?.inert).toBe(false);
+});
+
+it('rejects a typed code above a newly reduced maximum on both keypad and keyboard', async () => {
+  await show();
+  await type('123');
+  controls = { ...controls, maxDigits: 2 };
+  await show();
+  await click('Unlock');
+  await act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); });
+  expect(controls.lockApi.check).not.toHaveBeenCalled();
+  await click('Delete last digit');
+  await click('Unlock');
+  expect(controls.lockApi.check).toHaveBeenCalledWith('12');
+});
+
+it('uses the current biometric action after the lock is drawn', async () => {
+  controls.face = true;
+  const previous = controls.lockApi.biometric;
+  await show();
+  controls = { ...fixture(), face: true };
+  await show();
+  await act(() => vi.advanceTimersByTimeAsync(40));
+  expect(previous).not.toHaveBeenCalled();
+  expect(controls.lockApi.biometric).toHaveBeenCalledOnce();
+});
+
+it('cancels the scheduled biometric request when the lock closes', async () => {
+  controls.face = true;
+  await show();
+  await act(() => vi.advanceTimersByTimeAsync(16));
+  await act(() => root.render(null));
+  await act(() => vi.advanceTimersByTimeAsync(40));
+  expect(controls.lockApi.biometric).not.toHaveBeenCalled();
+});
+
+it('waits for the foreground if the lock gets hidden before the request', async () => {
+  controls.face = true;
+  await show();
+  const visibilityState = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  await visibility();
+  await act(() => vi.advanceTimersByTimeAsync(40));
+  expect(controls.lockApi.biometric).not.toHaveBeenCalled();
+  visibilityState.mockReturnValue('visible');
+  await visibility();
+  await act(() => vi.advanceTimersByTimeAsync(40));
+  expect(controls.lockApi.biometric).toHaveBeenCalledOnce();
 });

@@ -87,7 +87,7 @@ export function CodePad({
   busy?: boolean;
   corner?: ReactNode;
 }) {
-  const ready = value.length >= minDigits && !busy;
+  const ready = value.length >= minDigits && value.length <= maxDigits && !busy;
   // Read by the keyboard listener, which is added once.
   const latest = useRef({ value, onChange, onSubmit, ready, maxDigits });
   latest.current = { value, onChange, onSubmit, ready, maxDigits };

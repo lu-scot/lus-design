@@ -409,7 +409,7 @@ function Gallery() {
         </div>
         {selectedEntry ? (
           <Playground
-            key={selectedEntry.title}
+            key={selectedEntry.title + ':' + selectedEntry.parts.length}
             entry={selectedEntry}
             query={search}
             close={() => {
