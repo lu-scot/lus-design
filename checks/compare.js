@@ -1,18 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { growth, removed, uncovered } from './policy.js';
+import { countsByLine, growth, removed, uncovered } from './policy.js';
 
 const [base, sha] = process.argv.slice(2);
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const errors = removed(json(join(base,'package.json')).exports, json('package.json').exports);
 const lines = {};
-for (const [file, { statementMap, s }] of Object.entries(json('coverage/coverage-final.json'))) {
-  const counts = lines[relative('.',file)] = {};
-  for (const [id, loc] of Object.entries(statementMap)) {
-    const n = loc.start.line;
-    counts[n] = Math.min(counts[n] ?? Infinity, s[id]);
-  }
+for (const [file, report] of Object.entries(json('coverage/coverage-final.json'))) {
+  lines[relative('.',file)] = countsByLine(report);
 }
 const diff = execFileSync('git',['diff','-U0',sha,'HEAD','--','src','gallery','checks/policy.js',
   ':!*.test.*',':!*.d.ts',':!*.css'],{encoding:'utf8',maxBuffer: 16*1024*1024});

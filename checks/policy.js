@@ -19,3 +19,16 @@ export function growth(previous, current, factor) {
 export function removed(previous, current) {
   return Object.keys(previous).filter(key => previous[key] !== current[key]);
 }
+
+export function countsByLine({ statementMap, s, fnMap, f, branchMap, b }) {
+  const counts = {};
+  function record({start}, hits) {
+    counts[start.line] = Math.min(counts[start.line] ?? Infinity, hits);
+  }
+  for (const [id, loc] of Object.entries(statementMap)) record(loc, s[id]);
+  for (const [id, fn] of Object.entries(fnMap)) record(fn.decl, f[id]);
+  for (const [id, branch] of Object.entries(branchMap)) {
+    branch.locations.forEach((loc, i) => record(loc, b[id][i]));
+  }
+  return counts;
+}
