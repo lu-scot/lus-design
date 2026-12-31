@@ -35,6 +35,14 @@ test('keyboard, touch, accessible controls and responsive layout', async ({page}
 test('compare every gallery entry with the base revision', async ({page}, info) => {
   test.setTimeout(900_000);
   await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
+  await page.addInitScript(() => {
+    document.addEventListener('playing', event => {
+      if (event.target instanceof HTMLVideoElement) {
+        event.target.pause();
+        event.target.currentTime = 0;
+      }
+    }, true);
+  });
   const reference = process.env.REFERENCE === 'yes';
   const base = url(reference ? 6101 : 6100);
   await page.goto(base);
