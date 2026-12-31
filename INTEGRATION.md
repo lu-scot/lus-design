@@ -48,3 +48,15 @@ Start `npm run gallery` after `npm ci` and open http://127.0.0.1:6010. Restart t
 The owner chose a category grid with a playground. Search includes the parts of composite components. Click a tile heading to open its playground. Test the live preview, switch widths and select a part to inspect its import and an example when available. Examples taken from the source can refer to values and callbacks supplied by their parent. The preview does not install updates, sign in or sync data. Use synthetic data only. Media and connections are limited to local resources.
 
 Agent choice pending confirmation. The gallery groups related components by scenario and loads complex views in separate frames to isolate the router and action registry. Preview data comes from stories/sample.tsx and gallery/fixtures.ts. The catalog reads INVENTORY.md. After adding exports run `node inventory.mjs`, add their scenarios to gallery/catalog.ts and run `npm test`. The catalog test checks discoverability. Check actual rendering separately.
+
+## Pull request checks
+
+Every pull request to main builds the library and Storybook, checks tracked CSS, lints the code, audits dependencies at high severity and above, runs Vitest and checks changed executable lines. The package job compares shipped files, exports and runtime TypeScript signatures with the base commit. It also builds a clean Vite consumer from the tarball. Real app tests belong in the consuming repository once it imports a pinned revision.
+
+Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixels in light and dark modes. The browser job also exercises keyboard, touch, dialog dismissal and selection, text input and accessibility. The button example must pass axe. Every gallery entry is checked for newly introduced axe findings relative to the base. Review screenshot differences in failed job artifacts. Only the repository owner can accept an intentional change by posting `/approve-visual <full-head-sha>` on the PR and rerunning the affected jobs. This regenerates comparison images for that run only. A new commit needs a new approval.
+
+Initial budgets (scelta dell'agente, da confermare) allow 10% packed size growth and 50% median gallery navigation time growth against the base on the same runner. The timing budget allows for shared runner variability. These are regression indicators, not absolute performance targets.
+
+Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or update a consumer dependency.
+
+For local browser comparisons, build both galleries with `npx vite build --config gallery.config.ts` in their respective checkouts. Set `BASE_DIR` to the absolute base checkout path and `TIMING_FILE` to a writable temporary file. With Playwright Firefox installed, run `REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all` and then `npm run check:browser -- --update-snapshots=none` with the same WIDTH and MODE.

@@ -1,0 +1,92 @@
+name: Design
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+  BASE_DIR: ${{ github.workspace }}/../reference
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build
+      - run: git diff --exit-code -- dist/styles.css
+      - run: npm test -- --coverage.enabled --coverage.include='src/**/*.{ts,tsx}' --coverage.include='gallery/**/*.{ts,tsx}' --coverage.include=checks/policy.js --coverage.reporter=json
+      - run: |
+          git worktree add --detach "$BASE_DIR" "$BASE_SHA"
+          (cd "$BASE_DIR" && npm ci)
+          # Both revisions must see the same React peer's unique symbols.
+          mv "$BASE_DIR/node_modules/@types/react" "$RUNNER_TEMP/base-react-types"
+          ln -s "$PWD/node_modules/@types/react" "$BASE_DIR/node_modules/@types/react"
+          node checks/compare.js "$BASE_DIR" "$BASE_SHA"
+          npx tsc --strict --skipLibCheck --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target esnext checks/compat.ts src/vite-env.d.ts
+      - run: bash checks/package.sh
+      - run: npm run catalog
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 790, 1280]
+        mode: [light, dark]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check owner approval for this exact revision
+        id: approval
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --slurp > "$RUNNER_TEMP/comments.json"
+          if jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" --arg sha "$HEAD_SHA" 'any(.[][]; .user.login == $owner and .body == ("/approve-visual " + $sha))' "$RUNNER_TEMP/comments.json" >/dev/null; then
+            echo "approved=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - run: |
+          git worktree add --detach "$BASE_DIR" "$BASE_SHA"
+          (cd "$BASE_DIR" && npm ci && npx vite build --config gallery.config.ts)
+          npm ci
+          npx vite build --config gallery.config.ts
+          npx playwright install --with-deps firefox
+      - run: npm run check:browser -- -g keyboard
+        env:
+          WIDTH: ${{ matrix.width }}
+          MODE: ${{ matrix.mode }}
+      - run: |
+          export TIMING_FILE="$RUNNER_TEMP/median.txt"
+          REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all
+          if [ "$APPROVED" = yes ]; then
+            npm run check:browser -- -g compare --update-snapshots=all
+          else
+            npm run check:browser -- -g compare --update-snapshots=none
+          fi
+        env:
+          WIDTH: ${{ matrix.width }}
+          MODE: ${{ matrix.mode }}
+          APPROVED: ${{ steps.approval.outputs.approved }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diff-${{ matrix.width }}-${{ matrix.mode }}
+          path: test-results/
