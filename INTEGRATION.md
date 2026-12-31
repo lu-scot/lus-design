@@ -79,6 +79,26 @@ Import each component from its own file under
   the start and restart mutations. Keep polling and the dismissed version
   in the host so page and menu follow the same release.
 
+## Menu and gallery with host state
+
+The owner keeps routing, search, update checks and saved reading positions
+in the host. The gallery examples still use the connected `AppMenu` and
+`VirtualGalleryMasonry`. Search for their controlled variants to see the imports.
+
+- Import `ControlledAppMenu` from `lus-design/features/shell/ControlledAppMenu`
+  inside the TanStack router. Pass the current `pathname`, `feed`, `detailOpen`,
+  `open`, `setOpen` and `canSwipeOpen`. Close on route changes. Handle
+  `onReselect(event, item)` in the host, preserving modified clicks. The
+  settings marker follows `newer`. Both menus render `tip` and only the
+  permanent sidebar renders `notice`.
+- Import `useGalleryMasonry` and `ControlledVirtualGalleryMasonry` from
+  `lus-design/features/library/ControlledVirtualGalleryMasonry`. Call
+  `const layout = useGalleryMasonry(props)` with files, duplicate groups,
+  settling state and column limit. Pass `layout.anchor` to the host's scroll
+  restoration hook alongside the current location and paging callbacks.
+  Render `<ControlledVirtualGalleryMasonry {...props} layout={layout} />` with
+  the same layout so the anchor and tiles share one virtualizer.
+
 ## Verify changes
 
 Test the smallest component and its surrounding flow. Compare mobile and desktop at the same mode, accent, font and data. Include keyboard, touch, loading, empty and error states. Keep sample data synthetic. Never include a real profile, tokens, private media or a production transport in stories.

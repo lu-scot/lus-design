@@ -57,7 +57,7 @@ export const groups = {
     VideoPlayer: 'VideoPlayer',
     CardVideo: 'CardVideo',
     ExploreVideo: 'ExploreVideo',
-    VirtualGalleryMasonry: 'VirtualGalleryMasonry',
+    VirtualGalleryMasonry: 'VirtualGalleryMasonry ControlledVirtualGalleryMasonry',
     SelectionBar: 'SelectionBar SelectionLayer',
     ExploreCard: 'ExploreCard ExploreCardActions',
     PoolTile: 'PoolTile',
@@ -67,7 +67,7 @@ export const groups = {
     ExploreDetailPanel: 'ExploreDetailPanel ExploreDetailParts ExploreOpenPost PostMoreMenu postLayer'
   },
   Navigazione: {
-    AppMenu: 'AppMenu App AppShell router',
+    AppMenu: 'AppMenu ControlledAppMenu App AppShell router',
     PageTitle: 'PageTitle',
     SettingsMenu: 'SettingsMenu SettingsSubpage',
     GalleryQuickActions: 'GalleryQuickActions',
