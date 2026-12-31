@@ -26,6 +26,7 @@ test('keyboard, touch, accessible controls and responsive layout', async ({page}
     await page.setViewportSize({width:w,height:900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   }
+  await page.setViewportSize({width,height:900});
   await page.goto(url(6100)+'&example=Dialog');
   await page.getByText('Apri finestra').click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -34,6 +35,8 @@ test('keyboard, touch, accessible controls and responsive layout', async ({page}
 });
 
 test('compare every gallery entry with the base revision', async ({page}, info) => {
+  if (!process.env.BASE_DIR || !process.env.TIMING_FILE)
+    throw Error('Set BASE_DIR and TIMING_FILE and run the reference first. See INTEGRATION.md.');
   test.setTimeout(900_000);
   await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
   await page.addInitScript(() => {
@@ -54,11 +57,15 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
     names.push(...await page.locator('.tile-title span').allTextContents());
   }
   expect(names.length).toBeGreaterThan(0);
+  expect.soft(names.join('\n')).toMatchSnapshot('gallery-entries.txt');
   const snap = async name => {
+    const failures = info.errors.length;
     await page.evaluate(() => document.fonts.ready);
     await expect.soft(page).toHaveScreenshot(encodeURIComponent(name)+'.png', {
       animations:'disabled', caret:'hide', maxDiffPixels:0, timeout:8000
     });
+    if (info.errors.length > failures)
+      await page.screenshot({path:info.outputPath(encodeURIComponent(name)+'-candidate.png')});
   };
   const timings = [];
   for (const name of names) {

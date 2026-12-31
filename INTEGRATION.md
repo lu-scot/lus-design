@@ -58,3 +58,5 @@ Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixel
 Initial budgets (scelta dell'agente, da confermare) allow 10% packed size growth and 50% median gallery navigation time growth against the base on the same runner. The timing budget allows for shared runner variability. These are regression indicators, not absolute performance targets.
 
 Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or update a consumer dependency.
+
+For local browser comparisons, build both galleries with `npx vite build --config gallery.config.ts` in their respective checkouts. Set `BASE_DIR` to the absolute base checkout path and `TIMING_FILE` to a writable temporary file. With Playwright Firefox installed, run `REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all` and then `npm run check:browser -- --update-snapshots=none` with the same WIDTH and MODE.
