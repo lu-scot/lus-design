@@ -29,6 +29,9 @@ jobs:
       - run: |
           git worktree add --detach "$BASE_DIR" "$BASE_SHA"
           (cd "$BASE_DIR" && npm ci)
+          # Both revisions must see the same React peer's unique symbols.
+          mv "$BASE_DIR/node_modules/@types/react" "$RUNNER_TEMP/base-react-types"
+          ln -s "$PWD/node_modules/@types/react" "$BASE_DIR/node_modules/@types/react"
           node checks/compare.js "$BASE_DIR" "$BASE_SHA"
           npx tsc --strict --skipLibCheck --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target esnext checks/compat.ts src/vite-env.d.ts
       - run: bash checks/package.sh

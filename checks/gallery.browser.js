@@ -27,6 +27,14 @@ test('keyboard, touch, accessible controls and responsive layout', async ({page}
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   }
   await page.setViewportSize({width,height:900});
+  await page.goto(url(6100)+'#Input');
+  const field = page.locator('.play input');
+  await field.fill('Cerca immagini');
+  await expect(field).toHaveValue('Cerca immagini');
+  await page.goto(url(6100)+'#Select');
+  await page.locator('.play [role=combobox]').click();
+  await page.getByRole('option', {name:'Preferiti'}).click();
+  await expect(page.locator('.play [role=combobox]')).toContainText('Preferiti');
   await page.goto(url(6100)+'&example=Dialog');
   await page.getByText('Apri finestra').click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -68,6 +76,9 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
       await page.screenshot({path:info.outputPath(encodeURIComponent(name)+'-candidate.png')});
   };
   const timings = [];
+  const violations = {};
+  const accessibilityFile = process.env.TIMING_FILE + '.axe.json';
+  const previousIssues = reference ? {} : JSON.parse(readFileSync(accessibilityFile, 'utf8'));
   for (const name of names) {
     const start = Date.now();
     await page.goto(base+'#'+encodeURIComponent(name));
@@ -79,6 +90,19 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
     }
     timings.push(Date.now()-start);
     await snap(name);
+    const audit = await new AxeBuilder({page}).include('.play').analyze();
+    violations[name] = audit.violations.flatMap(rule =>
+      rule.nodes.map(node => rule.id + ':' + JSON.stringify(node.target)));
+    if (!reference) {
+      const known = previousIssues[name] || [];
+      expect.soft(violations[name].filter(issue => !known.includes(issue)), name).toEqual([]);
+    }
+    if (name === 'Dialog' || name === 'Popover') {
+      const example = frame.contentFrame();
+      await example.getByText(name === 'Dialog' ? 'Apri finestra' : 'Dettagli').click();
+      await expect(example.getByText('Raccolta')).toBeVisible();
+      await snap(name+'-open');
+    }
     if (name === 'Button') {
       const save = page.locator('.play button').first();
       for (const variant of await page.locator('.properties button').all()) {
@@ -93,6 +117,7 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
       await snap('disabled');
     }
   }
+  if (reference) writeFileSync(accessibilityFile, JSON.stringify(violations));
   const median = timings.sort((a,b)=>a-b)[Math.floor(timings.length/2)];
   await info.attach('median-ms',{body:String(median)});
   console.log('Median render ms:', median);
