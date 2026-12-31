@@ -1,0 +1,85 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { growth } from './policy.js';
+
+const width = Number(process.env.WIDTH || 390);
+const mode = process.env.MODE || 'light';
+const url = port => 'http://127.0.0.1:'+port+'/?mode='+mode;
+test.use({ viewport: {width, height: 900}, hasTouch: width < 1000 });
+
+test('keyboard, touch, accessible controls and responsive layout', async ({page}) => {
+  await page.goto(url(6100)+'#Button');
+  const save = page.locator('.play button').first();
+  await expect(save).toHaveText('Salva');
+  await save.focus();
+  await page.keyboard.press('Enter');
+  await expect(save).toHaveText('Salvato');
+  if (width < 1000) await save.tap();
+  else await save.click();
+  await expect(save).toHaveText('Salva');
+  const result = await new AxeBuilder({page}).include('.play').analyze();
+  expect(result.violations).toEqual([]);
+  await page.getByLabel('Disabilitato').click();
+  await expect(save).toBeDisabled();
+  for (const w of [390, 790, 1280]) {
+    await page.setViewportSize({width:w,height:900});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+  }
+  await page.goto(url(6100)+'&example=Dialog');
+  await page.getByText('Apri finestra').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('compare every gallery entry with the base revision', async ({page}, info) => {
+  test.setTimeout(900_000);
+  await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
+  const reference = process.env.REFERENCE === 'yes';
+  const base = url(reference ? 6101 : 6100);
+  await page.goto(base);
+  await page.locator('.tile-title').first().waitFor();
+  const names = [];
+  for (const button of await page.locator('nav button').all()) {
+    await button.click();
+    names.push(...await page.locator('.tile-title span').allTextContents());
+  }
+  expect(names.length).toBeGreaterThan(0);
+  const snap = async name => {
+    await page.evaluate(() => document.fonts.ready);
+    await expect.soft(page).toHaveScreenshot(encodeURIComponent(name)+'.png', {
+      animations:'disabled', caret:'hide', maxDiffPixels:0, timeout:8000
+    });
+  };
+  const timings = [];
+  for (const name of names) {
+    const start = Date.now();
+    await page.goto(base+'#'+encodeURIComponent(name));
+    await expect(page.locator('h1')).toHaveText(name);
+    const frame = page.locator('.play iframe');
+    if (await frame.count()) {
+      await frame.contentFrame().locator('#root > *').first().waitFor({state:'attached'});
+      await frame.contentFrame().locator('body').evaluate(el => el.ownerDocument.fonts.ready);
+    }
+    timings.push(Date.now()-start);
+    await snap(name);
+    if (name === 'Button') {
+      const save = page.locator('.play button').first();
+      for (const variant of await page.locator('.properties button').all()) {
+        await variant.click();
+        await save.hover();
+        await snap('hover-'+await variant.innerText());
+      }
+      await page.getByLabel('Testo').fill('Save changes · Salva tutte le modifiche');
+      await save.focus();
+      await snap('focus-long');
+      await page.getByLabel('Disabilitato').click();
+      await snap('disabled');
+    }
+  }
+  const median = timings.sort((a,b)=>a-b)[Math.floor(timings.length/2)];
+  await info.attach('median-ms',{body:String(median)});
+  console.log('Median render ms:', median);
+  if (!reference && process.env.MEDIAN)
+    expect(growth(Number(process.env.MEDIAN),median,1.5)).toBe(false);
+});

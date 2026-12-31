@@ -4,3 +4,6 @@ coverage/
 dist/*.js
 *.log
 gallery-static/
+checks/compat.ts
+test-results/
+playwright-report/
