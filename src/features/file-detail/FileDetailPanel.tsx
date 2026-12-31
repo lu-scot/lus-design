@@ -1,0 +1,354 @@
+import { ChevronLeft } from 'lucide-react';
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+
+import { DetailFrame, type DetailFrameSwipe, DetailLayer, EmptyLayer, FileInfoSection, OpenItemSections } from './DetailLayer';
+import {
+  FileInfoList,
+  FullscreenButton,
+  OverlayButton,
+  WindowBarBack
+} from './DetailSections';
+import type { FetchState, PreviewSections, ProviderHighlight, ProviderMeta, TagEntry, TagGroup } from './fileDetailTypes';
+import { FileMoreMenu } from './FileMoreMenu';
+import { FileTagsSection } from './FileTagsSection';
+import { fileLayerMedia } from './layerMedia';
+import { SourcesDialog } from './SourcesDialog';
+import { useFileSourceText } from './SourceTextSection';
+import { NavArrows, StarOverlay, StarUndo } from './StarControls';
+import { useDetailMedia } from './useDetailMedia';
+import { useFileSiteInfo } from './useFileSiteInfo';
+import { useRelatedPosts } from './useRelatedPosts';
+
+import {
+  API_BASE,
+  type FavoriteSourceLink,
+  type FileItem,
+  type FileTagRefreshStatus
+} from '../../api';
+import { FileComments } from '../explore/ExploreComments';
+import { useOpenNearbyPost } from '../explore/useOpenBooruPost';
+import { usePoolNavigators } from '../pools/usePoolNavigators';
+import { withShortcutHint } from '../shortcuts/shortcuts';
+import { useShortcuts } from '../shortcuts/useShortcuts';
+import { useExtraSettings } from '../../hooks/settings';
+import { useShowsSection } from '../../stores/appearanceStore';
+import { useExploreUiStore } from '../../stores/exploreUiStore';
+
+/**
+ * A neighbour's thumbnail, never the original: these off-screen neighbours are decorative and
+ * used to pull the full file (three per open, more on every swipe), which is unusable on a
+ * metered connection. Not lazy: they sit outside the viewport, and in fullscreen they are
+ * display:none, so a lazy image would never load and a swipe would wait on the network.
+ */
+function NeighbourThumb({ file }: { file: FileItem }) {
+  if (!file.thumbUrl) return null;
+  return <img src={`${API_BASE}${file.thumbUrl}`} alt="" className="file-detail-media" decoding="async" />;
+}
+
+export type Props = {
+  // Core file
+  selectedFile: FileItem;
+  /** Time left on the 24h cooldown, or null when a star can be given now. */
+  starCooldownText: string | null;
+  starsEnabled: boolean;
+  /** A star is still inside its undo window. */
+  pendingStar: boolean;
+
+  // Media
+  mediaFullscreen: boolean;
+  onToggleFullscreen: () => void;
+
+  // Navigation
+  hasPrev: boolean;
+  hasNext: boolean;
+  navPeek: boolean;
+  prevLoadedFile: FileItem | null;
+  /** Tags and matches for the neighbours, so a swipe slides in filled. */
+  prevSections: PreviewSections;
+  nextSections: PreviewSections;
+  nextLoadedFile: FileItem | null;
+
+  swipe: DetailFrameSwipe;
+
+  // Action states
+  shareState: FetchState;
+  starState: FetchState;
+  deleteState: FetchState;
+  tagsLoading: boolean;
+  tagRefreshStatus: FileTagRefreshStatus | null;
+  providerState: FetchState;
+
+  // Tags
+  tagGroups: readonly TagGroup[];
+  impliedTags: readonly string[];
+  tagSourceSummary: string;
+  tagsEditing: boolean;
+  manualTagInput: string;
+  manualTagCategory: string;
+  onManualTagInputChange: (value: string) => void;
+  onManualTagCategoryChange: (value: string) => void;
+  onAddManualTag: () => void;
+  onToggleTagsEditing: () => void;
+  onRemoveTag: (entry: TagEntry) => void;
+  onSelectTag: (tag: string, category: string) => void;
+  onRefreshTags: () => void;
+
+  // Provider / source
+  providerHighlights: readonly ProviderHighlight[];
+  favoriteSourceLinks: readonly FavoriteSourceLink[];
+  providerMeta: ProviderMeta | null;
+  nextAutoScanText: string;
+  onRunAllProviders: () => void;
+
+  // File actions
+  shareSupported: boolean;
+  onDownloadFile: () => void;
+  onGiveStar: () => void;
+  onUndoStar: () => void;
+  onDeleteFile: (id: string) => void;
+  /** The original is on this device now, after "Keep on device" downloaded it. */
+  onFileKept: (id: string, locationType: FileItem['locationType']) => void;
+  onClose: () => void;
+  onGoRelative: (delta: number) => void;
+
+  // Render helper for the active media (image/video).
+  renderFileMedia: (file: FileItem) => React.ReactNode;
+};
+
+export function FileDetailPanel(props: Props): React.ReactElement {
+  const {
+    selectedFile,
+    starCooldownText,
+    starsEnabled,
+    pendingStar,
+    mediaFullscreen,
+    onToggleFullscreen,
+    hasPrev,
+    hasNext,
+    navPeek,
+    prevLoadedFile,
+    nextLoadedFile,
+    prevSections,
+    nextSections,
+    swipe,
+    shareState,
+    starState,
+    deleteState,
+    tagsLoading,
+    tagRefreshStatus,
+    providerState,
+    tagGroups,
+    impliedTags,
+    tagSourceSummary,
+    tagsEditing,
+    manualTagInput,
+    manualTagCategory,
+    onManualTagInputChange,
+    onManualTagCategoryChange,
+    onAddManualTag,
+    onToggleTagsEditing,
+    onRemoveTag,
+    onSelectTag,
+    onRefreshTags,
+    providerHighlights,
+    favoriteSourceLinks,
+    providerMeta,
+    nextAutoScanText,
+    onRunAllProviders,
+    shareSupported,
+    onDownloadFile,
+    onGiveStar,
+    onUndoStar,
+    onDeleteFile,
+    onFileKept,
+    onClose,
+    onGoRelative,
+    renderFileMedia
+  } = props;
+
+  // The tooltips carry the live binding rather than a hardcoded key, so a
+  // remapped shortcut is discoverable from the button it drives (issue #282).
+  const shortcuts = useShortcuts();
+  const { fullscreenActions } = useExtraSettings();
+  const { zoom, mediaShape, doubleTap, overlay } = useDetailMedia({
+    itemKey: selectedFile.id,
+    fullscreen: mediaFullscreen,
+    toggleFullscreen: onToggleFullscreen
+  });
+  // The booru group this file's post belongs to. Read on open: the grid only
+  // knows *that* there is one, never which posts are in it.
+  const related = useRelatedPosts({ kind: 'file', fileId: selectedFile.id });
+  const openNearby = useOpenNearbyPost();
+  // The pools this file's post is a page of, read on open like the group
+  // above: nothing local knows about a booru's reading order.
+  const pools = usePoolNavigators({ kind: 'file', fileId: selectedFile.id });
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const sourceTexts = useFileSourceText(selectedFile.id);
+  const siteInfo = useFileSiteInfo(selectedFile.id);
+  const starOverlay = (
+    <StarOverlay
+      starsEnabled={starsEnabled}
+      cooldownText={starCooldownText}
+      pending={pendingStar}
+      busy={starState.loading}
+      title={withShortcutHint('Give a star', shortcuts.voteUp)}
+      onGive={onGiveStar}
+    />
+  );
+
+  const openedFromHistory = useExploreUiStore((state) => state.fileOpensFromHistory);
+  // Never in fullscreen: there the picture is the whole screen, and the way
+  // back out of that is the fullscreen toggle, not a second arrow.
+  const backButton = (
+    <OverlayButton
+      icon={ChevronLeft}
+      className="file-detail-overlay-back"
+      label={openedFromHistory ? 'Back to History' : 'Back to library'}
+      onClick={onClose}
+    />
+  );
+
+  // The file-level actions float at the screen's bottom right with the star, not in a
+  // section header. Read from the right: the menu, then the action chosen in Appearance.
+  const moreMenu = (
+    <FileMoreMenu
+      file={selectedFile}
+      vote={starOverlay}
+      onKept={onFileKept}
+      deleting={deleteState.loading}
+      deleteTitle={withShortcutHint('Delete file', shortcuts.delete)}
+      onDelete={() => void onDeleteFile(selectedFile.id)}
+      onShare={() => setSourcesOpen(true)}
+      menuOnly={mediaFullscreen}
+    />
+  );
+
+  const fullscreenToggle = (
+    <FullscreenButton
+      fullscreen={mediaFullscreen}
+      shortcut={shortcuts.fullscreen}
+      onToggle={onToggleFullscreen}
+    />
+  );
+
+  const arrows = (
+    <NavArrows
+      peek={navPeek}
+      hasPrev={hasPrev}
+      hasNext={hasNext}
+      prevTitle={withShortcutHint('Previous file', shortcuts.prev)}
+      nextTitle={withShortcutHint('Next file', shortcuts.next)}
+      onGo={onGoRelative}
+    />
+  );
+  // A neighbour is made of its thumbnail and already-fetched tags.
+  const shows = useShowsSection();
+  // What only the open file shows, in the order the panel lists it.
+  const openSections = (
+    <OpenItemSections
+      pools={pools.pools}
+      related={related}
+      relatedExpected={Boolean(selectedFile.hasRelations)}
+      savedOpenInLibrary
+      onOpenRelated={(post) => void openNearby(post)}
+      texts={sourceTexts}
+    />
+  );
+  const openComments = shows('comments') ? <FileComments fileId={selectedFile.id} /> : null;
+  const openInfo = (
+    <FileInfoList file={selectedFile} siteInfo={siteInfo} starsEnabled={starsEnabled} testId="star-count" />
+  );
+  const starError = starState.error ? (
+    <div className="text-destructive text-sm mb-2">{starState.error}</div>
+  ) : null;
+  const renderLayer = (
+    file: FileItem | null,
+    direction: 'prev' | 'next' | null,
+    sections: PreviewSections
+  ) => {
+    if (!file) return <EmptyLayer direction={direction} />;
+    const active = direction === null;
+    return (
+      <DetailLayer
+        media={fileLayerMedia(file)}
+        direction={direction}
+        fullscreen={mediaFullscreen}
+        gestures={{ zoom, mediaShape, doubleTap }}
+        arrows={arrows}
+        picture={active ? renderFileMedia(file) : <NeighbourThumb file={file} />}
+        back={backButton}
+        actions={moreMenu}
+        actionsInFullscreen={fullscreenActions}
+        fullscreenToggle={fullscreenToggle}
+      >
+        {active ? openSections : null}
+        {shows('tags') ? (
+          <FileTagsSection
+            active={active}
+            groups={sections.tagGroups}
+            sourceSummary={sections.tagSourceSummary}
+            implied={impliedTags}
+            editing={tagsEditing}
+            loading={tagsLoading}
+            refreshStatus={tagRefreshStatus}
+            manualTagInput={manualTagInput}
+            manualTagCategory={manualTagCategory}
+            onManualTagInputChange={onManualTagInputChange}
+            onManualTagCategoryChange={onManualTagCategoryChange}
+            onAddManualTag={() => void onAddManualTag()}
+            onToggleEditing={onToggleTagsEditing}
+            onRefresh={() => void onRefreshTags()}
+            onRemoveTag={onRemoveTag}
+            onSelectTag={onSelectTag}
+          />
+        ) : null}
+        {active ? openComments : null}
+        {shows('info') ? <FileInfoSection>{active ? openInfo : null}</FileInfoSection> : null}
+        {active ? starError : null}
+      </DetailLayer>
+    );
+  };
+
+  const starUndo = pendingStar ? <StarUndo onUndo={onUndoStar} /> : null;
+
+  return (
+    <DetailFrame
+      overlay={overlay}
+      swipe={swipe}
+      fullscreen={mediaFullscreen}
+      video={selectedFile.mediaType === 'VIDEO'}
+      layers={[
+        renderLayer(prevLoadedFile, 'prev', prevSections),
+        renderLayer(selectedFile, null, { tagGroups, tagSourceSummary }),
+        renderLayer(nextLoadedFile, 'next', nextSections)
+      ]}
+    >
+      {starUndo && mediaFullscreen ? starUndo : null}
+      {starUndo && !mediaFullscreen ? createPortal(starUndo, document.body) : null}
+      {mediaFullscreen ? null : (
+        <WindowBarBack label={openedFromHistory ? 'Back to History' : 'Back to library'} onClick={onClose} />
+      )}
+      {/* Outside the track: a per-panel control would travel with the swipe,
+          and the neighbour's copy would slide in beside it. */}
+      <SourcesDialog
+        open={sourcesOpen}
+        onOpenChange={setSourcesOpen}
+        highlights={providerHighlights}
+        favoriteSources={favoriteSourceLinks}
+        providerMeta={providerMeta}
+        nextAutoScanText={nextAutoScanText}
+        emptyLabel={providerMeta?.hasRuns ? 'No high-confidence matches yet.' : 'No scan results yet.'}
+        scanBusy={providerState.loading}
+        scanError={providerState.error}
+        onRunAllProviders={() => void onRunAllProviders()}
+        saveFile={{
+          shareSupported,
+          busy: shareState.loading,
+          onSave: () => void onDownloadFile()
+        }}
+      />
+      {mediaFullscreen ? fullscreenToggle : null}
+    </DetailFrame>
+  );
+}

@@ -1,0 +1,343 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, Heart } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import { favoriteHint } from './ExploreCardActions';
+import { ExploreComments } from './ExploreComments';
+import { FullMediaStatus, groupPostTags, PostInfoSection, PostMedia, PostTagsSection, useCopiedPostLink, usePostDetails } from './ExploreDetailParts';
+import { displayUrlFor, isVideoUrl } from './exploreMedia';
+import { preloadAdjacentFurAffinityImages } from './explorePostDetails';
+import { layerTags, NeighbourThumb, postLayerMedia } from './postLayer';
+import { PostMoreMenu } from './PostMoreMenu';
+import { prefetchNeighbors } from './prefetchNeighbors';
+
+import type { ExplorePost } from '../../api';
+import { DetailFrame, DetailLayer, EmptyLayer, LoadingLayer, OpenItemSections } from '../file-detail/DetailLayer';
+import { FullscreenButton, OverlayButton, WindowBarBack } from '../file-detail/DetailSections';
+import { shareLink } from '../file-detail/share';
+import { useExplorePostText } from '../file-detail/SourceTextSection';
+import { NavArrows } from '../file-detail/StarControls';
+import { useDetailKeyboard } from '../file-detail/useDetailKeyboard';
+import { useDetailMedia } from '../file-detail/useDetailMedia';
+import { useBodyScrollLock, useDetailSwipe } from '../file-detail/useDetailSwipe';
+import { useRelatedPosts } from '../file-detail/useRelatedPosts';
+import { usePoolNavigators } from '../pools/usePoolNavigators';
+import { withShortcutHint } from '../shortcuts/shortcuts';
+import { useShortcuts } from '../shortcuts/useShortcuts';
+import { useDeviceProfile } from '../../hooks/device';
+import { useExtraSettings } from '../../hooks/settings';
+import { useOnline } from '../../lib/online';
+import { useShowsSection } from '../../stores/appearanceStore';
+import type { NeighbourPreview } from '../../stores/exploreUiStore';
+
+
+/**
+ * A remote post in the shape of the gallery's file detail: same frame, same
+ * zoomable media, same fullscreen toggle, same neighbour arrows, same
+ * sections in the same order, same keys.
+ *
+ * What differs is only what a remote post can offer. There is no file to
+ * delete and no source to look up, so that section carries the post's origin
+ * instead, and the vote goes to the booru rather than the local database.
+ */
+export function ExploreDetailPanel({
+  post,
+  prevPost,
+  nextPost,
+  prevPreview = null,
+  nextPreview = null,
+  supportsVote,
+  canVote,
+  canFavorite,
+  favorited,
+  voted,
+  voteBusy,
+  favoriteBusy,
+  backLabel,
+  hasPrev,
+  hasNext,
+  waitingNext = false,
+  onGoRelative,
+  onClose,
+  onVote,
+  onFavorite,
+  onSelectTag,
+  onOpenRelated
+}: {
+  post: ExplorePost;
+  /** The neighbours, so a swipe slides in a picture rather than a blank. */
+  prevPost: ExplorePost | null;
+  /** Stands in for a neighbour that is a gallery file, not an explore post. */
+  prevPreview?: NeighbourPreview | null;
+  nextPreview?: NeighbourPreview | null;
+  nextPost: ExplorePost | null;
+  /** The booru has a vote API. */
+  supportsVote: boolean;
+  /** …and this account has the credentials to use it. */
+  canVote: boolean;
+  /** The booru takes favorites and this account can send one. */
+  canFavorite: boolean;
+  favorited: boolean;
+  voted: 1 | -1 | null;
+  voteBusy: boolean;
+  /** Favoriting downloads the file, so it owns its own wait. */
+  favoriteBusy: boolean;
+  backLabel: string;
+  hasPrev: boolean;
+  hasNext: boolean;
+  /** Next was asked for past the last loaded post, and its page is still loading. */
+  waitingNext?: boolean;
+  onGoRelative: (delta: number) => void;
+  onClose: () => void;
+  onVote: (score: 1 | -1) => void;
+  onFavorite: () => void;
+  onSelectTag: (tag: string, category: string) => void;
+  /** Swaps the open post for one of its relatives, without leaving explore. */
+  onOpenRelated: (post: ExplorePost) => void;
+}): React.ReactElement {
+  const shortcuts = useShortcuts();
+  const queryClient = useQueryClient();
+  const online = useOnline();
+  const [mediaFullscreen, setMediaFullscreen] = useState(false);
+  const currentVideoRef = useRef<HTMLVideoElement | null>(null);
+  const postKey = `${post.siteId}:${post.remoteId}`;
+  const { fullscreenActions, videoSkipSeconds } = useExtraSettings();
+  const { zoom, mediaShape, doubleTap, overlay } = useDetailMedia({
+    itemKey: postKey,
+    fullscreen: mediaFullscreen,
+    toggleFullscreen: () => setMediaFullscreen(!mediaFullscreen)
+  });
+  // Same gesture as the gallery: the neighbour arrives on a swipe, and the
+  // page underneath stays put while one is in flight.
+  const swipe = useDetailSwipe({
+    open: true,
+    itemKey: postKey,
+    canPrev: hasPrev,
+    canNext: hasNext,
+    nextPending: hasNext && !nextPost && !nextPreview,
+    waiting: waitingNext,
+    onCommit: onGoRelative
+  });
+  useBodyScrollLock(mediaFullscreen || swipe.locked);
+  const {
+    detailTags,
+    resolvedFileUrl,
+    needsFullMedia,
+    fullMediaLoading,
+    fullMediaError,
+    retry: retryFullMedia
+  } = usePostDetails(post, postKey);
+  const mediaPost = resolvedFileUrl
+    ? { ...post, sampleUrl: null, fileUrl: resolvedFileUrl }
+    : post;
+  const mediaUrl = displayUrlFor(mediaPost);
+  const isVideo = isVideoUrl(mediaPost.fileUrl);
+
+  // The same keys the gallery detail binds, read from the same user bindings: Esc leaves
+  // fullscreen first and only then the post, so one press never does both.
+  const keyHandlers = useMemo(() => ({
+    prev: () => onGoRelative(-1),
+    next: () => onGoRelative(1),
+    close: () => (mediaFullscreen ? setMediaFullscreen(false) : onClose()),
+    fullscreen: () => setMediaFullscreen(!mediaFullscreen),
+    voteUp: canVote ? () => onVote(1) : undefined,
+    voteDown: canVote ? () => onVote(-1) : undefined,
+    favorite: canFavorite ? onFavorite : undefined
+  }), [canFavorite, canVote, mediaFullscreen, onClose, onFavorite, onGoRelative, onVote]);
+  useDetailKeyboard(true, currentVideoRef, keyHandlers);
+
+  useEffect(() => {
+    // Fire and forget: preloading must never delay rendering the open post.
+    void preloadAdjacentFurAffinityImages(post, nextPost, prevPost);
+    prefetchNeighbors(queryClient, [nextPost, prevPost]);
+  }, [post, nextPost, prevPost, queryClient]);
+
+  const tags = detailTags ?? post.tags;
+
+  // The variants filed under the same parent. The search answer already says
+  // whether there are any, so a lone post costs no request.
+  const related = useRelatedPosts({ kind: 'post', post });
+  // e621 puts the pool ids in the search result, so a post in none costs no
+  // request at all.
+  const pools = usePoolNavigators({ kind: 'post', post });
+  const postTexts = useExplorePostText(post);
+  const nativeShare = useDeviceProfile().data?.capabilities?.shareSheet === true;
+
+  const tagGroups = useMemo(
+    () => groupPostTags(tags, post.siteName),
+    [tags, post.siteName]
+  );
+
+  // A disabled control with a cheerful "Vote up" tooltip reads as broken, so
+  // the buttons carry the reason instead of the shortcut they cannot fire.
+  const voteHint = (label: string, binding: string) =>
+    canVote
+      ? withShortcutHint(label, binding)
+      : `Add an API key for ${post.siteName} under Settings → Favorites accounts to vote`;
+
+  const postLink = useCopiedPostLink(post.sourceUrl);
+  const sharePostLink = async (): Promise<void> => {
+    try {
+      const outcome = await shareLink(
+        post.sourceUrl,
+        `Post #${post.remoteId} on ${post.siteName}`,
+        nativeShare
+      );
+      if (outcome === 'copied') postLink.noteCopied();
+    } catch {
+      toast.error('Could not copy the post link');
+    }
+  };
+
+  // Never in fullscreen: there the picture is the whole screen, and the way
+  // back out of that is the fullscreen toggle, not a second arrow.
+  const backButton = (
+    <OverlayButton
+      icon={ChevronLeft}
+      className="file-detail-overlay-back"
+      label={backLabel}
+      onClick={() => onClose()}
+    />
+  );
+
+  // Shared by the inline row and the phone actions.
+  const favoriteButton = (
+    <OverlayButton
+      icon={Heart}
+      on={favorited}
+      busy={favoriteBusy}
+      label={favorited ? 'Unfavorite' : 'Favorite'}
+      title={
+        canFavorite
+          ? withShortcutHint(favoriteHint(post.siteName, true, favorited), shortcuts.favorite)
+          : favoriteHint(post.siteName, false, favorited)
+      }
+      disabled={!canFavorite}
+      onClick={onFavorite}
+    />
+  );
+  const shareTitle = `Share the link to this post on ${post.siteName}`;
+  const voteUpTitle = voteHint(voted === 1 ? 'Voted up' : 'Vote up', shortcuts.voteUp);
+  const voteDownTitle = voteHint(voted === -1 ? 'Voted down' : 'Vote down', shortcuts.voteDown);
+
+  const fullscreenToggle = (
+    <FullscreenButton
+      fullscreen={mediaFullscreen}
+      shortcut={shortcuts.fullscreen}
+      onToggle={() => setMediaFullscreen(!mediaFullscreen)}
+    />
+  );
+
+  const arrows = (
+    <NavArrows
+      peek={false}
+      hasPrev={hasPrev}
+      hasNext={hasNext}
+      prevTitle={withShortcutHint('Previous post', shortcuts.prev)}
+      nextTitle={withShortcutHint('Next post', shortcuts.next)}
+      onGo={onGoRelative}
+    />
+  );
+  const openPicture = (
+    <PostMedia
+      post={post}
+      postKey={postKey}
+      mediaUrl={mediaUrl}
+      isVideo={isVideo}
+      online={online}
+      videoSkipSeconds={videoSkipSeconds}
+      videoRef={currentVideoRef}
+    />
+  );
+  const actions = (
+    <PostMoreMenu
+      item={postKey}
+      menuOnly={mediaFullscreen}
+      favorite={favoriteButton}
+      shareTitle={shareTitle}
+      onShare={() => void sharePostLink()}
+      vote={supportsVote ? {
+        voted,
+        disabled: voteBusy || !canVote,
+        upTitle: voteUpTitle,
+        downTitle: voteDownTitle,
+        onVote
+      } : undefined}
+    />
+  );
+  // A neighbour is made of its thumbnail and, when it is a full post, its tags.
+  const shows = useShowsSection();
+  const openSections = (
+    <>
+      {needsFullMedia && !resolvedFileUrl ? (
+        <FullMediaStatus loading={fullMediaLoading} error={fullMediaError} onRetry={retryFullMedia} />
+      ) : null}
+      <OpenItemSections
+        pools={pools.pools}
+        related={related}
+        relatedExpected={Boolean(post.parentId) || post.hasChildren}
+        savedOpenInLibrary={false}
+        onOpenRelated={onOpenRelated}
+        texts={postTexts}
+      />
+    </>
+  );
+  const renderLayer = (
+    layer: ExplorePost | NeighbourPreview | null,
+    direction: 'prev' | 'next' | null
+  ) => {
+    if (!layer) return <EmptyLayer direction={direction} />;
+    const active = direction === null;
+    const siteName = 'siteName' in layer ? layer.siteName : post.siteName;
+    return (
+      <DetailLayer
+        media={postLayerMedia(layer, active ? isVideo : null)}
+        direction={direction}
+        fullscreen={mediaFullscreen}
+        gestures={{ zoom, mediaShape, doubleTap }}
+        arrows={arrows}
+        picture={active ? openPicture : <NeighbourThumb url={layer.previewUrl} />}
+        back={backButton}
+        actions={actions}
+        actionsInFullscreen={fullscreenActions}
+        fullscreenToggle={fullscreenToggle}
+      >
+        {active ? openSections : null}
+        {shows('tags') ? (
+          <PostTagsSection groups={active ? tagGroups : layerTags(layer, siteName)} siteName={siteName} onSelectTag={onSelectTag} />
+        ) : null}
+        {active && shows('comments') ? <ExploreComments post={post} /> : null}
+        {shows('info') ? (
+          <PostInfoSection
+            post={post}
+            tagCount={tags.length}
+            active={active}
+            copied={postLink.copied}
+            onCopy={() => void postLink.copy()}
+          />
+        ) : null}
+      </DetailLayer>
+    );
+  };
+
+  return (
+    <DetailFrame
+      overlay={overlay}
+      swipe={swipe}
+      fullscreen={mediaFullscreen}
+      video={isVideo}
+      layers={[
+        renderLayer(prevPost ?? prevPreview, 'prev'),
+        renderLayer(post, null),
+        hasNext && !nextPost && !nextPreview ? <LoadingLayer direction="next" /> : renderLayer(nextPost ?? nextPreview, 'next')
+      ]}
+    >
+      {mediaFullscreen ? null : <WindowBarBack label={backLabel} onClick={() => onClose()} />}
+      {/* Outside the media wrap: in fullscreen the picture covers the screen,
+          and a control nested in it would be the thing the exit tap has to
+          miss. */}
+      {mediaFullscreen ? fullscreenToggle : null}
+    </DetailFrame>
+  );
+}

@@ -1,0 +1,83 @@
+import { create } from 'zustand';
+
+import type { GallerySort } from '../features/library/GalleryView';
+
+const gallerySortStorageKey = 'lus-design.gallerySort';
+
+const makeRandomSeed = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+const isGallerySort = (value: string | null): value is GallerySort =>
+  value === 'rated' ||
+  value === 'mtime_desc' ||
+  value === 'mtime_asc' ||
+  value === 'random';
+
+const resolveInitialSort = (): GallerySort => {
+  if (typeof window === 'undefined') return 'mtime_desc';
+  const stored = window.localStorage.getItem(gallerySortStorageKey);
+  return isGallerySort(stored) ? stored : 'mtime_desc';
+};
+
+type GalleryFilters = {
+  photos: boolean;
+  videos: boolean;
+  /** Only files whose original is on this device. */
+  downloaded: boolean;
+};
+
+type GalleryUiStore = {
+  gallerySort: GallerySort;
+  galleryFilters: GalleryFilters;
+  galleryRandomSeed: string;
+  galleryTagInput: string;
+  galleryTagQuery: string;
+  setGallerySort: (sort: GallerySort) => void;
+  setGalleryFilters: (
+    update: GalleryFilters | ((prev: GalleryFilters) => GalleryFilters)
+  ) => void;
+  setGalleryRandomSeed: (seed: string) => void;
+  setGalleryTagInput: (value: string) => void;
+  setGalleryTagQuery: (value: string) => void;
+  resetGalleryUiState: () => void;
+};
+
+export const useGalleryUiStore = create<GalleryUiStore>((set) => ({
+  gallerySort: resolveInitialSort(),
+  galleryFilters: {
+    photos: true,
+    videos: true,
+    downloaded: false
+  },
+  galleryRandomSeed: makeRandomSeed(),
+  galleryTagInput: '',
+  galleryTagQuery: '',
+  setGallerySort: (gallerySort) => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(gallerySortStorageKey, gallerySort);
+    }
+    set({ gallerySort });
+  },
+  setGalleryFilters: (update) =>
+    set((state) => ({
+      galleryFilters:
+        typeof update === 'function' ? update(state.galleryFilters) : update
+    })),
+  setGalleryRandomSeed: (galleryRandomSeed) => set({ galleryRandomSeed }),
+  setGalleryTagInput: (galleryTagInput) => set({ galleryTagInput }),
+  setGalleryTagQuery: (galleryTagQuery) => set({ galleryTagQuery }),
+  resetGalleryUiState: () =>
+    set((state) => ({
+      galleryFilters: {
+        photos: true,
+        videos: true,
+        downloaded: false
+      },
+      galleryRandomSeed: makeRandomSeed(),
+      galleryTagInput: '',
+      galleryTagQuery: '',
+      gallerySort: state.gallerySort
+    }))
+}));
+
+export { makeRandomSeed };

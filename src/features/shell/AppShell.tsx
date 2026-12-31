@@ -1,0 +1,314 @@
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  useSearch
+} from '@tanstack/react-router';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef
+} from 'react';
+
+import { AppMenu } from './AppMenu';
+import { LibraryRepairNotice } from './LibraryRepairNotice';
+import { listenForPresses } from './pressShape';
+import { noteFileImport } from './SetupTip';
+import { listenForToastFloor } from './toastFloor';
+import { useDetailAnchor } from './useDetailAnchor';
+import { useDetailHistory } from './useDetailHistory';
+import { useDetailUrlSync, useMirrorOpenFile } from './useDetailUrlSync';
+import { useGalleryEdgeSwipeBack } from './useGalleryEdgeSwipeBack';
+import { useGalleryExploreBridge } from './useGalleryExploreBridge';
+import { useGalleryFollowsLibrary } from './useGalleryFollowsLibrary';
+import { useOpenLibraryAside } from './useOpenLibraryAside';
+import { Welcome } from './Welcome';
+import { GALLERY_SCROLL_KEY, rememberListPlace } from './windowScroll';
+
+import type { DeviceProfile, FileItem } from '../../api';
+import { UpdateDialog } from '../app-update/UpdateDialog';
+import { useDuplicatesController } from '../duplicates/useDuplicatesController';
+import { useSourceFavoritesController } from '../favorites-source/useSourceFavoritesController';
+import { useFileDetailController } from '../file-detail/useFileDetailController';
+import { useFileImport } from '../folders/useFileImport';
+import { useFoldersController } from '../folders/useFoldersController';
+import { useGalleryController } from '../library/useGalleryController';
+import { useDeviceProfile } from '../../hooks/device';
+import { useLibraryVersion } from '../../hooks/files';
+import { galleryTileImage, transitionView } from '../../lib/viewTransitions';
+import { useExploreUiStore } from '../../stores/exploreUiStore';
+
+type AppShellContextValue = {
+  authUser: DeviceProfile;
+  sourceFavoritesCtl: ReturnType<typeof useSourceFavoritesController>;
+  duplicatesCtl: ReturnType<typeof useDuplicatesController>;
+  galleryCtl: ReturnType<typeof useGalleryController>;
+  fileDetailCtl: ReturnType<typeof useFileDetailController>;
+  openGalleryFile: (file: FileItem) => void;
+  /** Adds files the person picked to the library; `undefined` when there is no library to add to. */
+  addFiles: ((files: File[]) => void) | undefined;
+  /** Opens the iPhone photo picker; `undefined` when there is no library to add to. */
+  addFromPhotos: (() => void) | undefined;
+};
+
+const AppShellContext = createContext<AppShellContextValue | null>(null);
+
+export function useAppShellContext() {
+  const value = useContext(AppShellContext);
+  if (!value) {
+    throw new Error('AppShell context missing');
+  }
+  return value;
+}
+
+export function AppShell() {
+  const profile = useDeviceProfile();
+  if (profile.isPending) return <div className="container page-shell" role="status">Opening your library…</div>;
+  // Back from the background a new read can fail while the server restarts: the library stays open.
+  if (!profile.data) return (
+    <div className="container page-shell">
+      <h1 className="page-title">Library unavailable</h1>
+      <p role="alert">{profile.error?.message} Check free disk space and folder permissions.</p>
+      <button className="btn btn-primary" type="button" onClick={() => void profile.refetch()}>Open library again</button>
+    </div>
+  );
+  return <Welcome><DeviceAppShell authUser={profile.data} /></Welcome>;
+}
+
+function DeviceAppShell({ authUser }: { authUser: DeviceProfile }) {
+  const navigate = useNavigate();
+  const exploreNav = useExploreUiStore((state) => state.detailNav);
+  const setGalleryBridge = useExploreUiStore(
+    (state) => state.setGalleryBridge
+  );
+
+  const selectedFileRef = useRef<FileItem | null>(null);
+  const { anchorRef: anchorFileIdRef, track: trackAnchor, markAside } =
+    useDetailAnchor();
+  const openFileRef = useRef<(file: FileItem) => void>(() => undefined);
+  const galleryCtlRef = useRef<ReturnType<typeof useGalleryController> | null>(
+    null
+  );
+
+  const libraryRoot = authUser.libraryRoot ?? '';
+
+  const { pathname } = useLocation();
+  const sourceFavoritesCtl = useSourceFavoritesController({
+    onFileSources: pathname === '/app/settings/file-sources',
+    authUser
+  });
+
+  const foldersCtl = useFoldersController({
+    authUser,
+    libraryRoot
+  });
+
+
+  const duplicatesCtl = useDuplicatesController({
+    authUser
+  });
+
+  const galleryCtl = useGalleryController({ authUser });
+  galleryCtlRef.current = galleryCtl;
+
+  const rootFolderId =
+    authUser.capabilities?.library === false
+      ? null
+      : foldersCtl.rootFolderId;
+  const client = useQueryClient();
+  const { dragging: draggingFiles, addFiles, addFromPhotos } = useFileImport(rootFolderId, () => {
+    noteFileImport(client);
+    void galleryCtlRef.current?.showNewest();
+  });
+
+  const goRelativeWrapper = useCallback(
+    async (delta: number) => {
+      const currentId = anchorFileIdRef.current;
+      if (!currentId) return;
+      const idx = galleryCtl.selectedFileIndex(currentId);
+      if (idx === -1) return;
+      const nextFile = galleryCtl.galleryFiles[idx + delta];
+      if (nextFile) {
+        openFileRef.current(nextFile);
+        return;
+      }
+      if (delta > 0 && galleryCtl.galleryHasMore) {
+        const loaded = await galleryCtl.goRelative(currentId, delta);
+        // The file may have been closed or changed while the page loaded.
+        if (loaded && anchorFileIdRef.current === currentId) openFileRef.current(loaded);
+      }
+    },
+    [anchorFileIdRef, galleryCtl]
+  );
+
+  useGalleryExploreBridge({
+    galleryControllerRef: galleryCtlRef,
+    anchorIdRef: anchorFileIdRef,
+    openFileRef,
+    navigate,
+    setGalleryBridge
+  });
+  const currentIndex = anchorFileIdRef.current
+    ? galleryCtl.selectedFileIndex(anchorFileIdRef.current)
+    : -1;
+
+  // --- detail view URL state ------------------------------------------------
+  // The gallery route owns `fileId` and `fs`, but the detail controller lives
+  // here, so read the search
+  // params loosely rather than binding to the gallery route.
+  const search = useSearch({ strict: false }) as {
+    fileId?: string;
+    fs?: boolean;
+  };
+  const urlFileId = search.fileId;
+
+  const fullscreen = Boolean(search.fs);
+  const onGalleryRoute = pathname === '/app/gallery';
+  // Not under an open file: its screen asks for enough already, and closing it reads the news.
+  const libraryVersion = useLibraryVersion(onGalleryRoute && !urlFileId);
+  useGalleryFollowsLibrary(
+    libraryVersion.data,
+    onGalleryRoute,
+    onGalleryRoute && !urlFileId,
+    (keepPlace) => void galleryCtlRef.current?.refreshGallery(keepPlace)
+  );
+
+  const currentFileId = useCallback(() => selectedFileRef.current?.id, []);
+  const {
+    detailEntryPushedRef,
+    closeDetail: closeGalleryDetailUrl,
+    setFullscreen
+  } = useDetailHistory({ urlFileId, fullscreen, fileId: currentFileId });
+
+  useEffect(() => listenForPresses(), []);
+  useEffect(() => listenForToastFloor(), []);
+
+  const fileDetailCtl = useFileDetailController({
+    gallery: {
+      files: galleryCtl.galleryFiles,
+      currentIndex,
+      goRelative: (delta) => void goRelativeWrapper(delta)
+    },
+    mediaFullscreen: fullscreen,
+    onFullscreenChange: setFullscreen,
+    onClose: closeGalleryDetailUrl,
+    onFileDeleted: galleryCtl.removeFileFromGallery,
+    onDeleteSent: galleryCtl.markDeleteSent,
+    onFileRestored: galleryCtl.restoreFileToGallery
+  });
+
+  selectedFileRef.current = fileDetailCtl.selectedFile;
+  const selectedId = fileDetailCtl.selectedFile?.id ?? null;
+  trackAnchor(selectedId);
+
+  const { openFile: openDetailFile } = fileDetailCtl;
+  useOpenLibraryAside({
+    enabled: onGalleryRoute && Boolean(selectedId),
+    galleryFiles: galleryCtl.galleryFiles,
+    markAside,
+    openFile: openDetailFile
+  });
+
+  useGalleryEdgeSwipeBack({
+    pathname,
+    fullscreen,
+    selectedFileRef,
+    entryPushedRef: detailEntryPushedRef,
+    closeDetail: closeGalleryDetailUrl
+  });
+
+  // The URL follows from the sync effect below, which is the only place that
+  // writes it. Doing it here too raced the effect and could replace the
+  // gallery's own history entry with the file's.
+  // On openFile, not the controller: the controller is a new object every render, and a new
+  // callback here re-renders every gallery card.
+  const { closeFile, openFile } = fileDetailCtl;
+  const openGalleryFile = useCallback(
+    (file: FileItem) => {
+      rememberListPlace(GALLERY_SCROLL_KEY);
+      transitionView('detail-open', () => openFile(file), galleryTileImage(file.id));
+    },
+    [openFile]
+  );
+
+  // prev/next moves between files with the detail already open, so it opens
+  // without recording a position — the window sits at the top of the detail
+  // view by then, and the gallery's own position is already saved.
+  openFileRef.current = fileDetailCtl.openFile;
+
+  useDetailUrlSync({
+    onGalleryRoute,
+    urlFileId,
+    fullscreen,
+    selectedFile: fileDetailCtl.selectedFile,
+    galleryFiles: galleryCtl.galleryFiles,
+    openFile,
+    closeFile,
+    navigate,
+    detailEntryPushedRef
+  });
+  useMirrorOpenFile(fileDetailCtl.selectedFile, galleryCtl.updateFile);
+
+  const duplicatesViewProps = duplicatesCtl.viewProps;
+
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
+
+  const value = useMemo<AppShellContextValue>(
+    () => ({
+      authUser,
+      sourceFavoritesCtl,
+      duplicatesCtl: {
+        ...duplicatesCtl,
+        viewProps: duplicatesViewProps
+      },
+      galleryCtl,
+      fileDetailCtl,
+      openGalleryFile,
+      addFiles: rootFolderId ? addFiles : undefined,
+      addFromPhotos: rootFolderId ? addFromPhotos : undefined
+    }),
+    [
+      authUser,
+      duplicatesCtl,
+      addFiles,
+      addFromPhotos,
+      duplicatesViewProps,
+      fileDetailCtl,
+      rootFolderId,
+      galleryCtl,
+      openGalleryFile,
+      sourceFavoritesCtl
+    ]
+  );
+
+  return (
+    <AppShellContext.Provider value={value}>
+      <div className="app-frame bg-page-background text-foreground min-h-screen">
+        <LibraryRepairNotice
+          hidden={Boolean(fileDetailCtl.selectedFile) || Boolean(exploreNav)}
+        />
+        {/* Hidden while a file or post is open: its own back button on the
+            picture is the way out. */}
+        <AppMenu
+          detailOpen={Boolean(fileDetailCtl.selectedFile) || Boolean(exploreNav)}
+        />
+        <UpdateDialog />
+        <div className="search-lens-slot" />
+        <div className="container page-shell">
+          <Outlet />
+        </div>
+        {draggingFiles ? (
+          <div className="file-drop-overlay" aria-hidden="true">
+            <p>Drop to add to your library</p>
+          </div>
+        ) : null}
+      </div>
+    </AppShellContext.Provider>
+  );
+}

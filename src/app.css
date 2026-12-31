@@ -1,0 +1,6129 @@
+@reference "./index.css";
+
+/* Custom selectors complementing Tailwind utilities. Class names preserved
+   so JSX can keep `className="gallery-card"`, etc. */
+
+/* === Bootstrap compatibility shim ===
+   Lets legacy class names (btn, card, form-control, row, col-*, table, ...)
+   keep rendering without bringing Bootstrap CSS along. Each rule maps to
+   Tailwind utilities via @apply so the design tokens come from index.css.
+
+   Note for shadcn CLI: components.json has `tailwind.config: ""` because
+   Tailwind v4 is CSS-first — the design system is declared in
+   src/index.css via @theme, not in a JS config file. The @reference
+   directive above is the v4 mechanism that lets @apply resolve utilities
+   across separate CSS files. Without it the build fails with
+   "Cannot apply unknown utility class". */
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[1.5rem] text-sm font-medium
+      h-9 px-4 py-2
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+      disabled:opacity-50 disabled:pointer-events-none;
+  }
+  /* Expressive shape: a pill at rest that squares off under the finger and
+     springs back. */
+  .btn {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      border-radius 350ms var(--ease-spring);
+  }
+  .btn:is(:active:not(:disabled), [data-pressed], [data-state='open']) {
+    border-radius: 0.75rem;
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-xs;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  .btn-success {
+    @apply bg-success text-success-foreground hover:bg-success/90;
+  }
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+  .btn-link {
+    @apply text-primary underline-offset-4 hover:underline bg-transparent border-0 h-auto p-0;
+  }
+  .btn-outline-danger {
+    @apply border border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground;
+  }
+  .btn-outline-light {
+    @apply border border-input text-foreground hover:bg-accent hover:text-accent-foreground;
+  }
+  /* Expressive button group: separate segments with tight inner corners
+     and pill ends; the chosen segment keeps the shape of its place. */
+  .btn-group {
+    @apply inline-flex items-center;
+    gap: 2px;
+  }
+  .btn-group > .btn {
+    border-radius: 0.5rem;
+  }
+  /* Half the segment's height, not 999px: the browser shrinks every corner
+     of a box by the factor that makes two neighbouring radii fit, which
+     would flatten the end's inner corners. */
+  .btn-group > .btn:first-child {
+    border-top-left-radius: 1rem;
+    border-bottom-left-radius: 1rem;
+  }
+  .btn-group > .btn:last-child {
+    border-top-right-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+  }
+
+  /* Cards */
+  .card {
+    @apply rounded-lg border bg-card text-card-foreground shadow-sm;
+  }
+  .card-body {
+    @apply p-4;
+  }
+
+  /* Forms */
+  .form-control {
+    @apply flex h-9 w-full rounded-full border border-input bg-transparent px-4 py-1 text-sm shadow-xs
+      transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium
+      placeholder:text-muted-foreground
+      focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .form-control-sm {
+    @apply h-8 text-xs px-3.5;
+  }
+  textarea.form-control {
+    @apply h-auto min-h-[80px] py-2 rounded-2xl;
+  }
+  .form-label {
+    @apply block text-sm font-medium leading-none mb-1;
+  }
+  .form-select {
+    @apply flex h-9 w-full items-center rounded-full border border-input bg-transparent px-4 py-1 text-sm shadow-xs
+      focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .form-select-sm {
+    @apply h-8 text-xs;
+  }
+  .form-check {
+    @apply relative flex items-center gap-2 min-h-[1.5rem];
+  }
+  .form-check-input {
+    @apply h-4 w-4 rounded border border-input bg-transparent
+      checked:bg-primary checked:border-primary
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .form-check-input[type='radio'] {
+    @apply rounded-full;
+  }
+  .form-check-label {
+    @apply text-sm leading-none;
+  }
+  /* Grid */
+  .row {
+    @apply flex flex-wrap -mx-2;
+  }
+  .row > [class^='col'],
+  .row > [class*=' col'] {
+    @apply px-2;
+  }
+  .col-12 {
+    @apply w-full;
+  }
+
+  .g-0 {
+    @apply gap-0;
+  }
+  .g-2 {
+    @apply gap-2;
+  }
+  .g-4 {
+    @apply gap-6;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium;
+  }
+  .badge.bg-primary {
+    @apply bg-primary text-primary-foreground;
+  }
+  .badge.bg-secondary {
+    @apply bg-secondary text-secondary-foreground;
+  }
+  .badge.bg-success {
+    @apply bg-success text-success-foreground;
+  }
+  .badge.bg-warning {
+    @apply bg-warning text-warning-foreground;
+  }
+  .badge.bg-info {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  /* Alerts */
+  .alert {
+    @apply rounded-md border px-4 py-3 text-sm;
+  }
+  .alert-danger {
+    @apply border-destructive/50 bg-destructive/10 text-destructive;
+  }
+  .alert-warning {
+    @apply border-warning/50 bg-warning/10 text-warning;
+  }
+
+  /* Progress */
+  .progress {
+    @apply relative h-2 w-full overflow-hidden rounded-full bg-secondary;
+  }
+  .progress-bar {
+    @apply h-full bg-primary transition-all flex items-center justify-center text-xs text-primary-foreground;
+  }
+  progress.progress { appearance: none; }
+  progress.progress::-webkit-progress-bar { @apply bg-secondary; }
+  progress.progress::-webkit-progress-value { @apply bg-primary; }
+  progress.progress::-moz-progress-bar { @apply bg-primary; }
+
+  /* Tables */
+  .table {
+    @apply w-full text-sm border-collapse;
+  }
+  .table > :not(caption) > * > * {
+    @apply px-2 py-2 border-b border-border;
+  }
+
+  /* List group */
+  .list-group {
+    @apply flex flex-col rounded-md border;
+  }
+  .list-group-item {
+    @apply px-3 py-2 border-b last:border-b-0 text-sm;
+  }
+
+  .visually-hidden {
+    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+/* A list in the button group's shape (.btn-group), stood on end: separate
+   rows with tight corners between them and round ends, each with its own
+   outline. A row that leads somewhere fills on hover inside that outline. */
+.list-group-segmented {
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+}
+
+.list-group-segmented > .list-group-item {
+  padding: 0.75rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  background: none;
+  transition:
+    background-color 150ms ease,
+    border-radius 350ms var(--ease-spring);
+}
+
+.list-group-segmented > .list-group-item:first-child {
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+}
+
+.list-group-segmented > .list-group-item:last-child {
+  border-bottom-left-radius: 1.5rem;
+  border-bottom-right-radius: 1.5rem;
+}
+
+@media (hover: hover) {
+  .list-group-segmented > :is(a, button).list-group-item:hover {
+    background: hsl(var(--muted));
+  }
+}
+
+.list-group-segmented > :is(a, button).list-group-item:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.list-group-segmented > :is(a, button).list-group-item:active {
+  border-radius: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-group-segmented > .list-group-item {
+    transition: none;
+  }
+}
+
+/* A followed thing: the part that opens it, then its remove button. Two siblings, because a
+   button cannot live inside a link. */
+.subscription-item {
+  display: flex;
+  min-width: 0;
+}
+
+.subscription-item-open {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+:is(a, button).subscription-item-open {
+  cursor: pointer;
+}
+
+:is(a, button).subscription-item-open:focus-visible,
+.subscription-item-remove:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+
+.subscription-item-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.subscription-item-meta {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+.subscription-item-origin {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem;
+  vertical-align: middle;
+  line-height: 0;
+}
+
+.subscription-item-origin:empty {
+  display: none;
+}
+
+.subscription-item-logo {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.subscription-item-logo > img,
+.subscription-item-logo > svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+}
+
+.subscription-item-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+
+/* Searches and artists: pills that wrap, a thumb's height on a phone like the panel's pills. */
+.subscription-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--subscription-pills-gap);
+}
+
+/* Compact pills on every screen, so a phone fits about three names in a row. */
+.subscription-fold {
+  --subscription-pill-height: 2.25rem;
+  --subscription-pills-gap: 0.375rem;
+}
+
+/* The edit button is the tags' one of the detail view, at the block's top right. The row keeps
+   that button's height when the text view hides it, so the title does not move. */
+.subscription-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.subscription-group-head > .appearance-group-title {
+  margin-bottom: 0;
+}
+
+/* Show as text sits right before Edit. Its padding gives it the pencil's height as a target; at
+   the row's end, without the pencil, its text lines up with the block's padding. */
+.subscription-group-head > .subscription-view-toggle {
+  min-height: 1.75rem;
+  margin-left: auto;
+  padding-inline: 0.5rem;
+}
+
+.subscription-group-head > .subscription-view-toggle:last-child {
+  margin-right: -0.5rem;
+}
+
+/* Show more is a text link; its padding gives it a finger-sized target without moving the
+   text or the block. */
+.subscription-fold > .folded-box-toggle {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  margin-left: -0.75rem;
+}
+
+.subscription-group:not(.is-editing) .subscription-item-remove {
+  display: none;
+}
+
+.subscription-pill {
+  align-items: stretch;
+  min-height: var(--subscription-pill-height);
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  font-size: 0.8125rem;
+}
+
+.subscription-pill > .subscription-item-open {
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+}
+
+.subscription-group.is-editing .subscription-pill > .subscription-item-open {
+  padding-right: 0.25rem;
+  border-radius: 999px 0 0 999px;
+}
+
+.subscription-pill > .subscription-item-remove {
+  width: 2.5rem;
+  border-radius: 0 999px 999px 0;
+}
+
+@media (max-width: 767px) {
+  .subscription-group {
+    padding: 1rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .subscription-pill > .subscription-item-remove {
+    width: 2rem;
+  }
+
+  :root .subscription-pill:has(> button.subscription-item-open:hover) {
+    background: hsl(var(--secondary));
+  }
+
+  .subscription-item-remove:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
+/* Pools: their first page, like a pool tile, with the remove button in its corner.
+   The minimum fits three covers across a phone. */
+.subscription-covers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 1rem 0.75rem;
+}
+
+.subscription-cover-card {
+  position: relative;
+}
+
+.subscription-cover-card > .subscription-item-open {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.subscription-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 0.25rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  background: hsl(var(--surface-media));
+}
+
+.subscription-cover-card > .subscription-item-remove {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: hsl(var(--page-background) / 0.7);
+  color: hsl(var(--foreground));
+}
+
+/* The iPhone app's web view fills the screen, so the top clears the status bar. */
+.page-shell {
+  width: 100%;
+  max-width: none;
+  @apply px-3 pb-4;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+}
+
+.page-chrome {
+  @apply px-4;
+}
+
+/* The app has one popup shape: a capsule on the card surface. The vote-undo
+   pill and every toast wear it, so it is written once and the
+   geometry that only the fixed ones need is added below. */
+/* The long toast selector is deliberate: sonner injects
+   [data-sonner-toast][data-styled='true'] at runtime, after this file, so
+   anything shorter loses the tie on source order. */
+.floating-capsule,
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Sonner draws a toast's action button as a filled chip. In this app an
+   inline undo is a plain link — see the vote pill, which is
+   `btn btn-link btn-sm p-0`; these are the utilities that combination
+   resolves to. Sonner's own rule is unlayered and three parts long, so this
+   one needs four to win. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+  @apply text-xs font-medium underline underline-offset-4
+    bg-transparent border-0 h-auto p-0;
+  color: inherit;
+}
+
+/* Toasts, like the vote-undo pill, are capsules in the accent colour: a
+   message the reader should notice, unlike the lens. The icon sits as far
+   from the round left end as from the top and bottom: the padding matches,
+   and the margin centres the 16px icon in the 1.5-line text row. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  --toast-icon-margin-start: calc((1.5em - 1rem) / 2);
+  --toast-icon-margin-end: 0.5rem;
+}
+
+/* A toast with buttons keeps its sentence on the full width and puts the
+   buttons on a line of their own under it, aligned with the text: beside it
+   they squeezed the message into a narrow column. Several lines of text in a
+   capsule would touch its round ends, so this toast is a rounded card. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-button]) {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  --toast-gap: 0.375rem;
+  column-gap: var(--toast-gap);
+  row-gap: 0.5rem;
+  border-radius: 1.25rem;
+  padding: 0.875rem 1.25rem 0.875rem 0.875rem;
+  --toast-button-margin-start: 0;
+  --toast-button-margin-end: 1rem;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-button]) [data-content] {
+  flex: 1 1 calc(100% - 1rem - var(--toast-icon-margin-start) - var(--toast-icon-margin-end) - var(--toast-gap));
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-button]) [data-button]:first-of-type {
+  margin-left: calc(1rem + var(--toast-icon-margin-start) + var(--toast-icon-margin-end) + var(--toast-gap));
+}
+
+/* The database repair notice is a capsule at the top, away from the toasts
+   at the bottom. */
+/* The repair notice is a toast that stays: sonner keeps every toast's timer
+   paused while the pointer is over its stack, so a toast that never ends
+   would hold the others up. It sits where the toasts start, and the toasts
+   rise above it by its height (--repair-lift, set by the component). */
+.floating-capsule.library-repair-notice {
+  bottom: var(--toast-offset-bottom);
+  z-index: 999999999;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: min(22.25rem, calc(100vw - 2rem));
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.8125rem;
+}
+
+.library-repair-notice > svg {
+  margin-top: 0.25rem;
+}
+
+.library-repair-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+[data-sonner-toaster][data-y-position='bottom'] {
+  bottom: calc(var(--offset-bottom) + var(--repair-lift, 0px));
+}
+
+/* Sonner greys the description for its own light surface; on the accent
+   capsule that grey is unreadable. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Pinned to the bottom centre. Sonner places its own toasts, so this half is
+   for the two that place themselves. */
+.floating-capsule {
+  position: fixed;
+  left: 50%;
+  /* env() is the only way to clear a device's home indicator; not a
+     rhythm value, so calc() here is exempt from the no-calc-spacing rule. */
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+
+/* The side menu. Hidden on a narrow screen, where it opens as a drawer; from
+   1024px it stays showing and the page moves over to make room (see the end
+   of this file). */
+.app-menu {
+  display: none;
+}
+
+:root {
+  --app-menu-width: min(16rem, 75vw);
+  /* lib/platform.ts replaces it with this phone's own, where it is known. */
+  --screen-corner: 1.5rem;
+}
+
+.app-menu-drawer {
+  position: fixed;
+  z-index: 10100;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--app-menu-width);
+  background: hsl(var(--card));
+  border-right: 1px solid hsl(var(--border));
+  outline: none;
+  transform: translateX(-100%);
+}
+
+/* On a phone the pushed page's two left corners curve like the screen's own,
+   with the menu filling them: the wide shadow fills what lies outside the curve,
+   and the clip stops it at the corner. --border is translucent, so the thin shadow
+   has to lie over that fill to come out like the menu's straight edge. */
+@media (max-width: 639.98px), (pointer: coarse) and (max-height: 639.98px) {
+  .app-menu-drawer::before,
+  .app-menu-drawer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(100% + 1px);
+    width: var(--screen-corner);
+    height: var(--screen-corner);
+    border-top-left-radius: var(--screen-corner);
+    box-shadow:
+      0 0 0 1px hsl(var(--border)),
+      0 0 0 var(--screen-corner) hsl(var(--card));
+    clip-path: inset(0 0 0 -1px);
+    pointer-events: none;
+  }
+
+  .app-menu-drawer::after {
+    top: auto;
+    bottom: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: var(--screen-corner);
+  }
+}
+
+.app-menu-close {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (hover: hover) {
+  .app-menu-close:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
+.app-menu-close:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+.app-menu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: calc(1rem + env(safe-area-inset-top)) 0.75rem calc(1rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.app-menu-brand {
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.75rem;
+  color: hsl(var(--primary));
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 85%;
+  font-size: 1.6rem;
+}
+
+.app-menu-end {
+  margin-top: auto;
+}
+
+.app-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.app-menu-link > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (hover: hover) {
+  .app-menu-link:hover {
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground));
+  }
+}
+
+.app-menu-link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.app-menu-link.is-active {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* A view's heading: the menu button, the title and what the view is showing. */
+.page-header {
+  position: sticky;
+  z-index: 400;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  /* Pinned to the top, the background has to reach under the status bar. */
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  background: hsl(var(--page-background));
+  transition: transform 200ms var(--ease-out-quint);
+}
+
+/* A tile reached with the keyboard stops below the heading, not under it.
+   Pinching zooms only a fullscreen picture; on the rest of the app it would
+   magnify the whole layout and leave it there. */
+html {
+  scroll-padding-top: calc(3.25rem + env(safe-area-inset-top));
+  touch-action: pan-x pan-y;
+}
+
+/* Still takes its place in the page, so nothing below it moves. */
+.page-header.is-scrolled-away:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+}
+
+.page-header > .page-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The desktop window has no system title bar (desktop/electron/main.js): the
+   strip along the top, the headings and the menu's name move the window, and
+   a double click maximizes it. */
+.has-window-controls :is(.page-header, .pool-head, .app-menu-brand) {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.has-window-controls .page-header {
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+}
+
+/* Outside fullscreen the band of the window buttons is a bar: the page scrolls under it, and it
+   moves the window from any spot. A pinned heading (z-index 400) and the menu (500) lie over it.
+   The bar's own buttons are fixed above it; every control is no-drag, so they keep their clicks. */
+html.has-window-controls {
+  /* Where the bar's buttons end: the page's side padding (.page-shell 0.75rem, .page-chrome 1rem)
+     in from the window buttons, as a heading's right edge sits. */
+  --window-bar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 1.75rem);
+}
+
+html.has-window-controls:not(:has(.file-detail-frame.is-fullscreen)) body::before {
+  content: '';
+  position: fixed;
+  z-index: 300;
+  inset: 0 0 auto;
+  height: env(titlebar-area-height, 0px);
+  background: hsl(var(--page-background));
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+/* Chromium stacks drag regions in document order, not by z-index: a drag region later in the page
+   takes the clicks of a button before it. So the bar's buttons sit inside their drag region or
+   after it, never before one that overlaps them (as the Settings title row would). The tiles of a
+   grid lie in no drag region, so they need no no-drag: scrolled under the heading, theirs would
+   take the heading's place, and the window would neither move nor maximize from it. */
+.has-window-controls :is(button, a, input, select, textarea, [role='button']):not(:is(.gallery-thumb, .pool-tile) *) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.has-window-controls :is(.page-header-bar, .settings-subpage-back, .pool-head-bar, .window-bar-back) {
+  position: fixed;
+  /* Above the pinned title rows, under the open menu. */
+  z-index: 450;
+  top: 0;
+  right: var(--window-bar-end);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: env(titlebar-area-height, 0px);
+  margin: 0;
+}
+
+/* Outside the desktop window a heading's count sits in its row, and its bar action is reached from
+   Settings instead. */
+.page-header-bar {
+  display: contents;
+}
+
+.page-header-bar-action {
+  display: none;
+}
+
+.has-window-controls .page-header-bar-action {
+  display: inline-flex;
+}
+
+/* With their buttons in the bar, the title keeps the place of every page's heading, pinned over
+   the bar like .page-header so the bar never hides it. */
+.has-window-controls :is(.settings-subpage-head, .pool-head-title) {
+  min-height: 2.75rem;
+}
+
+.has-window-controls :is(.settings-subpage-head, .pool-head) {
+  position: sticky;
+  z-index: 400;
+  top: 0;
+  background: hsl(var(--page-background));
+}
+
+.has-window-controls .pool-head-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Quiet like the Settings link in the bar, not boxes. */
+.has-window-controls .pool-head-bar .pool-head-action {
+  width: auto;
+  height: env(titlebar-area-height, 0px);
+  min-width: 0;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--primary));
+  text-underline-offset: 4px;
+}
+
+.has-window-controls .pool-head-bar .pool-head-action:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+/* A link in the bar takes clicks over the bar's whole height, not only its line of text: a click
+   just above or below the label would land on the strip and move the window instead. */
+.has-window-controls :is(.page-header-bar, .settings-subpage-back) :is(a, button) {
+  height: env(titlebar-area-height, 0px);
+}
+
+/* An open file's way back is a link in the bar (WindowBarBack), not the picture's corner button. */
+.window-bar-back,
+.has-window-controls .file-detail-overlay-back {
+  display: none;
+}
+
+/* The bar spaces its buttons apart; this one is a button itself, its arrow beside its text. */
+.has-window-controls .window-bar-back {
+  gap: 0.375rem;
+}
+
+/* Pinned up into the bar, the heading's title steps down a size so it sits in the bar's height
+   instead of filling it. */
+.has-window-controls .page-header {
+  container-type: scroll-state;
+}
+
+@container scroll-state(stuck: top) {
+  .has-window-controls .page-header > .page-title {
+    font-size: 1.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-window-controls .page-header > .page-title {
+    transition: font-size 200ms var(--ease-out-quint);
+  }
+}
+
+.has-window-controls .page-header.is-scrolled-away:not(:has(:focus-visible)) {
+  transform: none;
+}
+
+/* An open file has no heading: the band above it holds the window buttons and moves the window.
+   The buttons are smaller than the overlay and centred in it, so two thirds of its height clears
+   them; their lower edge sits beside the panel's rounded corner. */
+.has-window-controls .file-detail-frame:not(.is-fullscreen) {
+  padding-top: calc(env(titlebar-area-height, 0px) * 2 / 3);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.has-window-controls .file-detail-frame:not(.is-fullscreen) > * {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* The window scrolls with the wheel and the touchpad; a bar would sit under the window buttons. */
+html.has-window-controls {
+  scrollbar-width: none;
+}
+
+html.has-window-controls::-webkit-scrollbar {
+  display: none;
+}
+
+/* Without a system frame, a black page runs into whatever lies behind the window. The window gets
+   the menu's divider all round: --border is translucent, so it lies over the menu's own --card, as
+   it does beside the menu. Its radius follows the corner the system rounds (GNOME's 12px).
+   Inset shadows, not a border: at a fractional scale (1.67) the right and bottom border lands
+   past the last pixel of the window and is never drawn. */
+html.has-window-controls:not(:has(.file-detail-frame.is-fullscreen)) body::after {
+  content: '';
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--border)),
+    inset 0 0 0 2px hsl(var(--card));
+  pointer-events: none;
+}
+
+.page-header-count {
+  white-space: nowrap;
+}
+
+.offline-status {
+  display: contents;
+}
+
+.offline-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.offline-chip > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.app-menu-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: hsl(var(--primary));
+}
+
+.app-menu-button > svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* The notice of a new version: over Settings in the menu of a wide screen, over the list on a
+   narrow one (the 1024px block at the end of this file swaps them). */
+.update-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  font-size: 0.875rem;
+}
+
+.update-card.is-in-menu {
+  display: none;
+}
+
+.update-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.update-card-head > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.625rem -0.875rem -0.625rem 0;
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+}
+
+.update-card-head > button > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) {
+  .update-card-head > button:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
+.update-card-head > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -4px;
+}
+
+.update-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.release-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  max-height: min(50dvh, 26rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.release-notes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-left: 1.125rem;
+  list-style: disc;
+}
+
+/* A new version is out: see the first row of Settings. */
+.update-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.app-menu-link > .update-dot {
+  margin-left: auto;
+}
+
+/* The active link is filled with the dot's colour. */
+.app-menu-link.is-active > .update-dot {
+  background: currentColor;
+}
+
+.app-menu-button > .update-dot {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  box-shadow: 0 0 0 2px hsl(var(--background));
+}
+
+@media (hover: hover) {
+  .app-menu-button:hover {
+    background: hsl(var(--muted));
+  }
+}
+
+.app-menu-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* What narrows the view, under the title. */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.active-filter {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+}
+
+.active-filter > button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.active-filter-open {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-filter-open:last-child {
+  padding-right: 0.75rem;
+}
+
+.active-filter-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.active-filter-clear > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) {
+  .active-filter > button:hover {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+.active-filter > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+
+.active-filters > .btn-link {
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+/* The one control left on screen, in the corner under the thumb. The badge
+   counts every active filter. */
+.search-lens {
+  position: fixed;
+  z-index: 500;
+  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  bottom: var(--corner-button-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--floating-button-size);
+  height: var(--floating-button-size);
+  border: 0;
+  /* Half the height, not 999px: the spring overshoots, and from 999px the
+     overshoot passes zero and the corners flash square. */
+  border-radius: calc(var(--floating-button-size) / 2);
+  background: hsl(var(--primary));
+  box-shadow: var(--floating-button-shadow);
+  color: hsl(var(--primary-foreground));
+  font-weight: 600;
+  transition: border-radius 350ms var(--ease-spring);
+}
+
+/* The panel opens over it, and the badge would stick out past the panel's edge. */
+.search-lens.is-covered,
+.search-lens-actions.is-covered {
+  visibility: hidden;
+}
+
+@media (hover: hover) {
+  .search-lens:hover {
+    border-radius: 1.25rem;
+  }
+}
+
+.search-lens:is(:active, [data-pressed]) {
+  border-radius: 1.25rem;
+}
+
+.search-lens:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.search-lens > svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.search-lens-badge {
+  position: absolute;
+  top: -0.1875rem;
+  right: -0.1875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: hsl(var(--primary-foreground));
+  color: hsl(var(--primary));
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The view's own actions, beside the lens and centered on it. */
+.search-lens-actions {
+  position: fixed;
+  z-index: 500;
+  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + var(--floating-button-size) + 0.5rem);
+  bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--floating-action-size)) / 2);
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-lens-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--floating-action-size);
+  height: var(--floating-action-size);
+  border: 0;
+  border-radius: 50%;
+  background: hsl(var(--muted));
+  box-shadow: var(--floating-button-shadow);
+  color: hsl(var(--foreground));
+  transition:
+    background 0.2s ease,
+    border-radius 350ms var(--ease-spring);
+}
+
+.search-lens-action:is(:active, [data-pressed]) {
+  border-radius: 30%;
+}
+
+@media (hover: hover) {
+  .search-lens-action:hover {
+    background: hsl(var(--secondary));
+  }
+}
+
+/* The offset leaves the slash's round cap out of sight while it is undrawn. */
+.eye-toggle-slash {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.25;
+  transition: stroke-dashoffset 220ms ease;
+}
+
+.eye-toggle-icon.is-slashed .eye-toggle-slash {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye-toggle-slash {
+    transition: none;
+  }
+}
+
+.search-lens-action[aria-pressed='true'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.search-lens-action:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.search-lens-action:is([aria-disabled='true'], :disabled) {
+  color: hsl(var(--muted-foreground));
+}
+
+.search-lens-action > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The lens lives outside the page, which hides it from a file left open. */
+body:has(.file-detail-frame) :is(.search-lens, .search-lens-actions) {
+  display: none;
+}
+
+/* While tiles are selected the selection bar takes the corner's row. */
+body:has(.selection-bar) :is(.search-lens, .search-lens-actions) {
+  visibility: hidden;
+}
+
+/* The menu pushes the page aside by its own width (lib/fingerOpening.ts moves
+   them). The lens is outside .page-shell because a transform would make a fixed
+   child measure from the page's far bottom instead of the screen's. */
+@media (max-width: 1023.98px) {
+  body:has(.app-menu-drawer) :is(.page-shell, .search-lens, .search-lens-actions, .app-menu-drawer) {
+    will-change: transform;
+  }
+
+  .app-menu-scrim {
+    will-change: opacity;
+  }
+
+  /* Without it a phone widens the layout to fit the pushed page. */
+  .app-frame {
+    overflow-x: clip;
+  }
+}
+
+/* These two start closed; lib/fingerOpening.ts moves them from here. */
+.app-menu-scrim,
+.search-panel-scrim {
+  opacity: 0;
+  animation: none;
+}
+
+/* The panel the lens opens: a sheet from the bottom edge, covering the page. */
+.search-panel {
+  position: fixed;
+  z-index: 10100;
+  right: 0;
+  bottom: var(--keyboard-inset, 0px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  /* The same height with the keyboard up: the panel rises over it whole, and what does not fit
+     above the keyboard goes past the top of the screen, so no section is cut short. */
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+  padding-bottom: var(--panel-safe-bottom, env(safe-area-inset-bottom));
+  border-top: 1px solid hsl(var(--border));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: hsl(var(--card));
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+  outline: none;
+  transform: translateY(100%);
+}
+
+/* The panel's colour carries on below it, so the page never shows between the panel and the
+   keyboard: the inset misses the bar above the iPhone keyboard. Off screen without a keyboard. */
+.search-panel::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: calc(var(--keyboard-inset, 0px) + 50vh);
+  background: hsl(var(--card));
+  pointer-events: none;
+}
+
+/* With the keyboard up the panel fills what is visible. iOS can show the page past the end
+   of the layout viewport behind the keyboard, where no fixed element is drawn, so the page
+   hides and the panel's colour shows there instead. */
+html.panel-over-keyboard,
+html.panel-over-keyboard body {
+  background: hsl(var(--card));
+  transition: none;
+}
+
+html.panel-over-keyboard #root {
+  visibility: hidden;
+}
+
+.search-panel-grabber {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+  border: 0;
+  background: transparent;
+}
+
+.search-panel-grabber::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.25rem;
+  margin-left: -1.125rem;
+  border-radius: 999px;
+  background: hsl(var(--secondary));
+}
+
+/* The Actions heading lives outside the body it labels, and must sit as close to it as .panel-section's gap. */
+.search-panel-head {
+  flex: none;
+  align-items: flex-end;
+  min-height: 1.75rem;
+  padding: 0.25rem 1rem 0;
+}
+
+.search-panel-head + .search-panel-body {
+  padding-top: 0.375rem;
+}
+
+.search-panel-body {
+  display: flex;
+  /* Holds Reset all when no Actions row does, on the first section's row. */
+  position: relative;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  padding: 0.75rem 1rem 0.875rem;
+  overflow-y: auto;
+}
+
+.search-panel-body > .search-panel-reset {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+}
+
+.search-panel-foot > .panel-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-panel-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem 0.75rem;
+}
+
+/* The suggestions open upward: the field sits on the panel's bottom edge. */
+.search-panel-foot .gallery-tag-search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.search-panel-foot .gallery-control-search-input {
+  flex: 1 1 0;
+  height: 3.25rem;
+  padding-left: 1.25rem;
+  font-size: 1rem;
+}
+
+.search-panel-foot .gallery-control-search-input.has-clear {
+  padding-right: 3rem;
+}
+
+.search-panel-foot .gallery-tag-clear {
+  right: 0.375rem;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.search-panel-foot .gallery-tag-suggestions {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 0.25rem;
+  max-height: min(16rem, calc(var(--panel-room, 100dvh) - env(safe-area-inset-top) - 6rem));
+}
+
+.search-panel-grabber:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* The menu over the corner button: a card as wide as its longest row. One action per row; the
+   corner's round buttons (votes, favorite) become rows too, with their name beside the icon. */
+:root .more-actions-menu {
+  /* Above the fullscreen view (10000) and below dialogs (10100), which its actions open. */
+  z-index: 10050;
+  width: auto;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  border-color: hsl(var(--border));
+  border-radius: 1.25rem;
+  background: hsl(var(--card));
+}
+
+.more-actions-pills {
+  --row-reach: 0.75rem;
+  --file-detail-overlay-radius: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.more-actions-pills :is(.file-detail-overlay-group, .contents) {
+  display: contents;
+}
+
+:root .more-actions-pills :is(.btn.panel-pill, .file-detail-overlay-btn) {
+  /* A corner button moved into the menu (the quick action in fullscreen) is absolute by default. */
+  position: static;
+  justify-content: flex-start;
+  gap: 0.875rem;
+  width: 100%;
+  height: 3rem;
+  /* The icons' drawing stops short of their box: 2px less on the left evens the visible gaps. */
+  padding: 0 var(--row-reach) 0 calc(var(--row-reach) - 2px);
+  border: 0;
+  border-radius: var(--file-detail-overlay-radius);
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--foreground));
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.file-detail-overlay-label {
+  display: none;
+}
+
+.more-actions-pills .file-detail-overlay-label {
+  display: inline;
+}
+
+:root .more-actions-pills .btn.panel-pill.more-actions-danger {
+  color: hsl(var(--destructive));
+}
+
+/* Voted or favorited: the accent on the icon and the name, as in the corner, without the fill. */
+:root .more-actions-pills .file-detail-overlay-btn.is-on {
+  background: transparent;
+  color: hsl(var(--primary));
+  font-weight: 650;
+}
+
+.more-actions-pills :is(.btn.panel-pill, .file-detail-overlay-btn) > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+:root .more-actions-pills :is(.btn.panel-pill, .file-detail-overlay-btn):active:not(:disabled) {
+  background: hsl(var(--secondary));
+}
+
+@media (hover: hover) {
+  :root .more-actions-pills :is(.btn.panel-pill, .file-detail-overlay-btn):hover:not(:disabled) {
+    background: hsl(var(--secondary));
+  }
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.panel-section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.panel-section > .panel-section-head {
+  justify-content: flex-start;
+}
+
+.panel-section-head > h2 {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.panel-section-head > span {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* Controls in the panel are a thumb's size on a phone. */
+.btn.panel-pill {
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.btn.panel-pill > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.panel-pill-logo {
+  flex: none;
+}
+
+.panel-pill-logo > img,
+.panel-pill-logo > svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+}
+
+/* A site switched off keeps its logo, without the colour that says it is on. */
+.btn.panel-pill[aria-pressed='false'] > .panel-pill-logo {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.btn-group.panel-choice {
+  display: flex;
+  width: 100%;
+}
+
+.btn-group.panel-choice > .btn,
+.btn-group.panel-choice > .btn-help {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.btn-group.panel-choice .btn {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* The period's arrows keep to their icon; the date takes the rest. */
+.btn-group.explore-period > button.btn {
+  flex: 0 0 2.75rem;
+}
+
+.btn-group.panel-choice > .btn-help > .btn {
+  padding-right: 1.5rem;
+}
+
+.btn-group.panel-choice > .btn-help:first-child > .btn {
+  border-radius: 1rem 0.5rem 0.5rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .search-lens,
+  .app-menu-link,
+  .page-header,
+  .gallery-thumb,
+  .gallery-thumb-img {
+    transition: none;
+  }
+
+}
+
+/* The tile fills its masonry column and takes its height from the file's
+   own ratio, so corner chips land on the art instead of on the bars
+   object-fit would leave. Files whose dimensions were never probed fall
+   back to a box capped at --gallery-thumb-max. */
+.gallery-thumb {
+  position: relative;
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: background-color 160ms ease;
+}
+
+/* Pictures arrive one by one: until then the tile is a surface, so its badges
+   sit on something rather than floating on the page. */
+.gallery-thumb:has(.gallery-thumb-img:not(.is-loaded)) {
+  background: hsl(var(--muted));
+}
+
+.gallery-thumb.is-sized {
+  aspect-ratio: var(--gallery-thumb-ratio);
+  overflow: hidden;
+}
+
+.gallery-thumb-img {
+  width: 100%;
+  max-height: var(--gallery-thumb-max);
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.gallery-thumb-img.is-loaded {
+  opacity: 1;
+}
+
+/* Taken out of flow so the box keeps the ratio above: an <img> in flow
+   carries its own width/height attributes as an intrinsic ratio and stretches
+   the box back to the file's real shape, which is the whole thing a strip's
+   clamped ratio is there to prevent. Cover then crops to the box — nothing
+   for a tile at its own ratio, the top of the picture for a strip. */
+.gallery-thumb.is-sized .gallery-thumb-img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+/* Overlay label on a thumbnail (duration, score). Same translucent
+   treatment as the video play badge on the same card; `left-2`/`right-2`
+   at the call site pick the corner. */
+.gallery-chip {
+  position: absolute;
+  top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: hsl(var(--background) / 0.7);
+  color: hsl(var(--foreground));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-vote-button {
+  z-index: 1;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  background-color: hsl(var(--background) / 0.85);
+}
+
+@media (hover: hover) {
+  .gallery-vote-button:hover:not(:disabled) {
+    color: hsl(var(--primary));
+  }
+}
+
+.gallery-vote-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.gallery-vote-button:disabled {
+  cursor: default;
+}
+
+.gallery-thumb.is-offline .gallery-thumb-img {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.gallery-thumb.is-offline [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.gallery-offline-mark {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: hsl(var(--background) / 0.7);
+  color: hsl(var(--foreground));
+}
+
+.gallery-offline-mark > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Lower corners, for a chip that marks the file rather than scoring it. */
+.gallery-chip-bottom {
+  top: auto;
+  bottom: 0.5rem;
+}
+
+/* Masonry: equal-width columns side by side, each a plain vertical stack.
+   Which column a file lands in is decided in JS from its known dimensions,
+   so no measuring pass and no reflow when a page is appended. */
+.gallery-masonry {
+  display: flex;
+  align-items: flex-start;
+  @apply gap-2;
+}
+
+.gallery-masonry-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  @apply gap-2;
+}
+
+/* Subscriptions as a timeline: a month heading where the month changes, a
+   day heading over each day's grid. Only the subscribed feed has dates;
+   every other feed is one undated section and shows neither. */
+.explore-feed-day + .explore-feed-day {
+  @apply mt-6;
+}
+
+.explore-feed-month-title {
+  @apply mb-3 text-xl font-semibold;
+  color: hsl(var(--foreground));
+}
+
+.explore-feed-day-title {
+  @apply mb-2 text-sm font-medium;
+  color: hsl(var(--muted-foreground));
+}
+
+.gallery-masonry.is-virtual {
+  position: relative;
+  display: block;
+}
+
+.gallery-masonry-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.gallery-load-sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+/* Explore reuses the gallery grid, thumbs and chips as they are. These
+   cover only what a remote post adds: the per-card actions, which a local
+   file does not carry because it has no remote account behind it. */
+.explore-thumb {
+  display: block;
+}
+
+.explore-card-face {
+  position: relative;
+  width: 100%;
+}
+
+.explore-thumb.is-sized .explore-card-face {
+  height: 100%;
+}
+
+/* Explore keeps every loaded card mounted, also under an open post. Off screen a card is skipped
+   by style, layout and paint; its height still comes from its ratio, so no card moves. Without it
+   going back from a post after 1500 cards laid every card out in the back gesture's frame. */
+.explore-thumb.is-sized {
+  content-visibility: auto;
+}
+
+.explore-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: hsl(var(--background));
+}
+
+/* A playing card video (CardVideo): one row along the card's bottom edge,
+   play/pause and the time track as chips of their own beside the card's
+   score and heart, all at the heart's height and in the chips' fill. */
+.card-video-row {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.card-video-row :is(.gallery-chip, .explore-card-actions) {
+  position: static;
+}
+
+.card-video-row .gallery-chip {
+  height: 1.5rem;
+}
+
+/* Wears the heart's chip (.explore-action-btn) for its colours, in every
+   style; this only sizes it to the row. */
+.card-video-play {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  cursor: pointer;
+}
+
+.card-video-play > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+.card-video-play:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.card-video-track {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background-color: hsl(var(--background) / 0.85);
+  --range-rest: hsl(var(--foreground) / 0.2);
+}
+
+.card-video-track > .video-range {
+  width: 100%;
+}
+
+/* A slimmer slider than the detail view's, to fit the chip. */
+.card-video-track > .video-range::-webkit-slider-runnable-track {
+  height: 0.25rem;
+}
+
+.card-video-track > .video-range::-moz-range-track {
+  height: 0.25rem;
+}
+
+.card-video-track > .video-range::-webkit-slider-thumb {
+  height: 0.875rem;
+  margin-top: -0.3125rem;
+}
+
+.card-video-track > .video-range::-moz-range-thumb {
+  height: 0.875rem;
+}
+
+/* The row has the bottom edge to itself while the video plays. */
+.gallery-thumb:has(.card-video-row) .explore-card-bottom-left {
+  display: none;
+}
+
+.explore-video-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: hsl(var(--background) / 0.7);
+  color: hsl(var(--foreground));
+  transition: border-radius 350ms var(--ease-spring);
+}
+
+.explore-video-play:is(:active, [data-pressed]) {
+  border-radius: 30%;
+}
+
+.explore-video-play:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.explore-source-icons {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.explore-source-icons.is-stacked {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.gallery-source-icons {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.2rem;
+  pointer-events: none;
+}
+
+.gallery-source-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: hsl(var(--background) / 0.85);
+  color: hsl(var(--foreground));
+}
+
+.gallery-source-more {
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-source-icon img,
+.gallery-source-icon svg {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+  opacity: 0.7;
+}
+
+.explore-source-icons.is-stacked:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.explore-source-icons .gallery-source-icon.is-active {
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+
+.explore-card-chips {
+  position: absolute;
+  top: 0.5rem;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.explore-card-chips .gallery-chip {
+  position: static;
+}
+
+.explore-card-bottom-left {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 0.25rem;
+}
+
+.explore-card-bottom-left .gallery-chip {
+  position: static;
+}
+
+.explore-card-actions {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.explore-card-actions .gallery-chip {
+  position: static;
+  background-color: hsl(var(--background) / 0.85);
+}
+
+.explore-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 50%;
+  background-color: hsl(var(--background) / 0.85);
+  color: hsl(var(--foreground));
+  transition: border-radius 350ms var(--ease-spring);
+}
+
+.explore-action-btn:is(:active:not(:disabled), [data-pressed]) {
+  border-radius: 30%;
+}
+
+.explore-action-btn:disabled {
+  opacity: 0.6;
+}
+
+.explore-action-btn.is-active:disabled {
+  opacity: 1;
+}
+
+/* Favourited, or voted on a card: the chip fills with the accent and its
+   icon is drawn solid, as on the open picture. */
+.explore-action-btn.is-active,
+.gallery-vote-button.is-voted {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Only the arrow: filled, the cooldown clock's face would hide its hands. */
+.gallery-vote-button.is-voted .gallery-vote-arrow {
+  fill: currentColor;
+}
+
+/* The label sits inside the button group as a plain span, so it has to
+   opt out of the pointer affordances the buttons around it carry. */
+.explore-period-label {
+  cursor: default;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  /* The date is one token: without this the button group hands it a column
+     barely wider than "Aug" and the label stacks over three lines. */
+  white-space: nowrap;
+}
+
+/* Over the section-title size it shares a class with: this is the page's
+   one heading, and has to read as such above the controls. */
+.file-detail-section-title.page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: hsl(var(--primary));
+  /* Bricolage Grotesque at its heaviest and narrowest: a sans with ink
+     traps and uneven curves, set in the words' own case. */
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 85%;
+  font-size: 2.35rem;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The view's own icon from the view switcher, in the accent colour. */
+.page-title-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  color: hsl(var(--primary));
+}
+
+/* Hazard tape across the page, for a view that is not built yet. It is
+   wider than its box and tilted, so the box clips what hangs over. The gaps
+   between stripes show the page through. */
+.coming-soon {
+  overflow: clip;
+  padding: 3rem 0;
+}
+
+.coming-soon-tape {
+  margin: 0 -2rem;
+  padding: 0.875rem 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--warning)) 0 1.25rem,
+    transparent 1.25rem 2.5rem
+  );
+  transform: rotate(-2deg);
+}
+
+.coming-soon-tape > span {
+  display: block;
+  padding: 0.5rem 2rem;
+  background: hsl(var(--warning));
+  color: hsl(var(--warning-foreground));
+  font-size: clamp(2rem, 11vw, 5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* iOS zooms the whole page in on any field whose text is under 16px, and
+   does not always zoom back out when the field is left — the login form was
+   the worst of it (issue #284). `maximum-scale=1` in index.html now stops the
+   zoom too; the fields stay at 16px so text typed on a phone stays legible. */
+@media (pointer: coarse) {
+  .form-control,
+  .form-control-sm,
+  .form-select,
+  .form-select-sm,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.gallery-control-search-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  width: auto;
+}
+
+/* The wrapper is what the dropdown anchors to, so it has to carry the
+   input's own flex sizing rather than shrink to the text. */
+.gallery-tag-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 240px;
+  min-width: 240px;
+}
+
+/* In a settings row the field shares a phone's width with its button and help, so it shrinks. */
+.settings-section > form > .gallery-tag-search {
+  min-width: 0;
+}
+
+.gallery-control-search-input.has-clear {
+  padding-right: 2rem;
+}
+
+.gallery-tag-clear {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+}
+
+.gallery-tag-clear:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+}
+
+.extra-select {
+  color-scheme: light;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.dark .extra-select {
+  color-scheme: dark;
+}
+
+.extra-select option {
+  color: hsl(var(--foreground));
+}
+
+.gallery-tag-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--popover));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.gallery-tag-suggestion {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: hsl(var(--popover-foreground));
+  text-align: left;
+}
+
+.gallery-tag-suggestion.is-highlighted {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.gallery-tag-suggestion-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-tag-suggestion-count {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-tag-suggestions-caption {
+  padding: 0.25rem 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+.settings-section + .settings-section {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.settings-sections {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.settings-sections > [class^='col'],
+.settings-sections > [class*=' col'] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.report-block {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+}
+
+.report-log {
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.settings-section-card,
+.content-shell-card {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.settings-section-card [data-slot='card-content'],
+.content-shell-card [data-slot='card-content'] {
+  padding: 0;
+}
+
+/* These cards are borderless and transparent (see above), but card-body's
+   own p-4 still insets their content past the page title above it (which
+   carries no padding/margin of its own beyond its own mb-*) — misaligning
+   the two horizontally, and doubling up with the title's margin-bottom
+   vertically. Drop top/left/right so content starts flush against the
+   title's own spacing, same as a bare .list-group does on Settings.
+   Bottom padding stays, for breathing room before whatever comes next. */
+.settings-section-card > .card-body,
+.content-shell-card > .card-body {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.file-detail-frame {
+  width: 100%;
+  overflow: hidden;
+  background: hsl(var(--page-background));
+  touch-action: pan-y;
+}
+
+/* Fullscreen is the frame itself, not an overlay nested inside the current
+   panel. Keeping the sliding track intact means a swipe shows the neighbour
+   travelling in, exactly as it does in the normal detail view — an overlay
+   inside one panel has nothing to reveal when that panel slides away. It also
+   keeps `position: fixed` outside the transformed track, so the track's
+   `will-change: transform` cannot capture it as a containing block. */
+.file-detail-frame.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  overflow: hidden;
+  /* useMediaZoom pinches the picture itself. The browser's page zoom would
+     magnify the exit button off screen with it. */
+  touch-action: none;
+}
+
+/* Standalone WebKit can paint a fixed layer at its new orientation while
+   keeping touch hit-testing at the old one. Detail opens at scroll zero, so
+   an absolute frame has the same geometry without entering that broken path. */
+@media (display-mode: standalone) {
+  .file-detail-frame.is-fullscreen {
+    position: absolute;
+  }
+}
+
+.file-detail-track {
+  display: flex;
+  gap: var(--file-detail-swipe-gap);
+  width: 100%;
+  will-change: transform;
+}
+
+.file-detail-frame.is-fullscreen .file-detail-track {
+  height: 100%;
+  align-items: center;
+}
+
+.file-detail-track.is-transitioning {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.file-detail-panel {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* In fullscreen every panel is just its media, filling the screen. */
+.file-detail-frame.is-fullscreen .file-detail-body,
+.file-detail-frame.is-fullscreen .file-detail-preview-body {
+  display: none;
+}
+
+/* A definite height all the way down from the frame, which is fixed to the
+   viewport. The chain used to be `100dvh` on the media instead, and iOS does
+   not recompute that after a rotation back to portrait — the picture stayed
+   landscape-tall and pushed the exit control off screen (issue #306). */
+.file-detail-frame.is-fullscreen .file-detail-layer,
+.file-detail-frame.is-fullscreen .file-detail-preview-shell {
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  background: #000;
+}
+
+.file-detail-frame.is-fullscreen .file-detail-media-wrap {
+  border-radius: 0;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  background: #000;
+}
+
+/* The neighbours only exist for the duration of a swipe. At rest they sit
+   off screen behind the frame's clip, and on a viewport whose width is not
+   a whole number of device pixels — 393⅓ on an iPhone at 3x — the panel
+   edges land mid-pixel and iOS rounds the next picture *into* the frame,
+   leaving a sliver of it down the right edge of the current one. Nothing
+   needs them until a gesture starts, so nothing is painted until one does.
+   Hidden rather than unmounted: they carry the neighbour's already-fetched
+   picture and tags, and remounting that on touch would defeat the point. */
+.file-detail-panel-preview {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.file-detail-frame.is-swiping .file-detail-panel-preview {
+  visibility: visible;
+}
+
+.file-detail-loading-layer {
+  position: relative;
+  min-height: 100vh;
+  background: hsl(var(--page-background));
+}
+
+.file-detail-frame.is-fullscreen .file-detail-loading-layer {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  height: 100%;
+  background: #000;
+}
+
+/* LoadingLayer sets `top` to the middle of the screen. */
+.file-detail-loading-text {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  color: hsl(var(--foreground) / 0.72);
+}
+
+.file-detail-frame.is-fullscreen .file-detail-loading-text {
+  position: static;
+  transform: none;
+}
+
+.file-detail-preview-shell {
+  min-height: 100vh;
+  background: hsl(var(--page-background));
+}
+
+.file-detail-preview-body {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+/* The app's page inset lives on .page-chrome, which the detail view sits
+   outside of, so its media and info used to run 16px wider than the nav
+   above them. Applied per panel rather than on .file-detail-frame: the frame
+   clips the sliding track, and padding there would let the incoming
+   neighbour show through inside the margin during a swipe. */
+.file-detail-layer {
+  background: hsl(var(--page-background));
+  width: 100%;
+  @apply px-4;
+}
+
+.file-detail-media-wrap {
+  position: relative;
+  /* Full width even when the picture is narrower: the band behind it, and
+     the buttons and gestures on it, run edge to edge. */
+  width: 100%;
+  /* Hold the box open while the media has no intrinsic size yet: an <img>
+     that has not loaded is 0x0, so the wrap would collapse between files and
+     the thumbnail poster would have no area to paint into. Reserving the
+     file's own aspect ratio (rather than a fixed height) means the
+     placeholder is laid out exactly where the original will be, so nothing
+     resizes when it arrives. */
+  aspect-ratio: var(--file-detail-aspect, 4 / 3);
+  max-height: 80vh;
+  /* The poster below sizes itself on this box. */
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Rounded like the gallery tile it grows from. The picture and its poster round their own
+     corners: clipping the box instead made WebKit mask every frame of the drag. */
+  border-radius: var(--radius);
+  background: hsl(var(--surface-media));
+}
+
+/* Its own layer from the start: a layer made when the drag begins froze the first frames, and a
+   transform set from script without one repaints the picture on every finger move. */
+.file-detail-panel-current .file-detail-media-wrap {
+  will-change: transform;
+  /* Over what follows it on the page, such as the related posts, while a drag moves it down. */
+  z-index: 1;
+}
+
+/* Fill the reserved box rather than sitting at intrinsic size: the poster
+   underneath and the neighbour previews are both scaled to that box, so a
+   file smaller than it would paint a small picture centred on a larger
+   blown-up copy of itself. */
+.file-detail-media {
+  width: 100%;
+  height: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.file-detail-frame.is-fullscreen .file-detail-media {
+  /* As large as the picture fits on the screen, and no larger: the fullscreen animation
+     scales this box, and a box the size of the screen would carry black bands that the
+     picture out of fullscreen does not have, so the two would show at different sizes.
+     The wrap is the size container; a flex item would otherwise keep an intrinsic
+     video or image size larger than the viewport. */
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, calc(100cqh * var(--file-detail-aspect, 4 / 3)));
+  height: min(100cqh, calc(100cqw / (var(--file-detail-aspect, 4 / 3))));
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  object-fit: contain;
+  /* Set by the wheel handler; `none` while resting, so an unzoomed picture
+     carries no transform and stays on the compositor's simple path. */
+  transform: var(--file-detail-zoom, none);
+  transform-origin: center;
+}
+
+/* A mouse notch enlarges the picture by a quarter at once, which looks like a stutter: the picture
+   glides there. Pinches and drags already come in small steps, and a glide would trail behind them. */
+@media (prefers-reduced-motion: no-preference) {
+  .file-detail-frame.is-fullscreen .file-detail-media-wrap[data-zoom-notch] .file-detail-media {
+    transition: transform 200ms var(--ease-out-quint);
+  }
+}
+
+.file-detail-media-wrap.is-zoomed {
+  cursor: grab;
+  overflow: hidden;
+}
+
+.file-detail-media-wrap.is-zoomed:active {
+  cursor: grabbing;
+}
+
+/* Cached thumbnail shown underneath while the original decodes, so a swipe
+   lands on the right picture instead of a blank frame. The box has the
+   picture's own shape: a very tall file has a strip thumbnail cropped to its
+   top, which `contain` on the whole wrap painted wider than the picture, so
+   it showed down both sides. Width-fitted at the top, the strip lies exactly
+   over the top of the picture. */
+.file-detail-media-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh * (var(--file-detail-aspect, 4 / 3)));
+  height: min(100cqh, 100cqw / (var(--file-detail-aspect, 4 / 3)));
+  background-image: var(--file-detail-poster, none);
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% auto;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Without the file's size the box is a 4:3 guess, and a width-fitted poster spills past the
+   picture, which `contain` centres in the same box: fitted the same way, the two line up. */
+.file-detail-media-wrap.is-shape-guessed::before {
+  background-position: center;
+  background-size: contain;
+}
+
+/* The poster does not zoom: panning a zoomed picture would uncover it. Once the picture
+   has loaded it has no use: it would show through a transparent picture, and in the
+   fullscreen animation it would sit behind the growing picture as a second copy. */
+.file-detail-media-wrap.is-zoomed::before,
+.file-detail-media-wrap.is-media-loaded::before {
+  display: none;
+}
+
+.file-detail-media-wrap .file-detail-media {
+  position: relative;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Size and spacing of the controls that float on the media. Named because
+   the video bar has to stop exactly one button-and-a-gap short of the
+   fullscreen toggle, and a literal there would drift the day the buttons
+   are resized. */
+.file-detail-frame {
+  --file-detail-overlay-size: var(--media-button-size);
+  --file-detail-overlay-gap: 0.5rem;
+  /* Half the size, not 999px: from 999px the squircle on a press would only show at its very end. */
+  --file-detail-overlay-radius: calc(var(--file-detail-overlay-size) / 2);
+  /*
+   * Breathing room between the open picture and its neighbours. Without it
+   * the two touch mid-swipe and the seam reads as one picture cut in half
+   * rather than two sliding past each other.
+   *
+   * Three things have to agree on it: the track spaces its panels by it, the
+   * track's transform clears it on top of the -100% that centres the current
+   * panel, and a committed swipe travels a panel *and* a gap. Changing it
+   * here is enough — the other two read it back.
+   */
+  --file-detail-swipe-gap: 8px;
+}
+
+/* The controls that sit on top of the media all look the same: the
+   fullscreen toggle, the back button, and the fullscreen action row. Only
+   where they sit and when they show differs, which is what the classes
+   below add on top of this one. */
+.file-detail-overlay-btn {
+  position: absolute;
+  z-index: 6;
+  width: var(--file-detail-overlay-size);
+  height: var(--file-detail-overlay-size);
+  border-radius: var(--file-detail-overlay-radius);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.5);
+  /* On the picture, not the page: white whatever the mode. */
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-radius 350ms var(--ease-spring);
+}
+
+/* Expressive shape, as on .btn: a round button squares off under the finger, and while
+   the menu it opens is showing, then springs back. */
+.file-detail-overlay-btn:is(:active:not(:disabled), [data-pressed], [data-state='open']) {
+  border-radius: calc(var(--file-detail-overlay-size, 2.75rem) * 0.3);
+}
+
+@media (hover: hover) {
+  .file-detail-overlay-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.file-detail-overlay-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.file-detail-overlay-btn.is-on:disabled {
+  opacity: 1 !important;
+}
+
+/* Pressed state doubles as the "already voted / already favourited" state:
+   the button fills with the accent and its icon is drawn solid (a full
+   heart, a solid arrow), so it reads without relying on colour alone. The
+   :root prefix outranks the tonal fill of these buttons. */
+:root .file-detail-overlay-btn.is-on {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.file-detail-overlay-btn.is-on .file-detail-overlay-icon {
+  fill: currentColor;
+}
+
+.file-detail-overlay-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Top-left, over the picture: the way out of a detail view on every screen
+   size. */
+.file-detail-overlay-back {
+  top: 12px;
+  left: 12px;
+}
+
+/* Vote up and down are one control, joined the way the info section's
+   btn-group joins them. The row's gap stays between the pair and whatever
+   sits either side of it. A pair that renders with a single half — a local
+   score of zero has nothing to vote down — is first and last at once, so it
+   keeps both rounded ends. */
+.file-detail-overlay-group {
+  display: flex;
+}
+
+.file-detail-overlay-group > .file-detail-overlay-btn {
+  position: static;
+  border-radius: 0;
+  border-left-width: 0;
+}
+
+.file-detail-overlay-group > .file-detail-overlay-btn:first-child {
+  border-left-width: 1px;
+  border-top-left-radius: var(--file-detail-overlay-radius);
+  border-bottom-left-radius: var(--file-detail-overlay-radius);
+}
+
+.file-detail-overlay-group > .file-detail-overlay-btn:last-child {
+  border-top-right-radius: var(--file-detail-overlay-radius);
+  border-bottom-right-radius: var(--file-detail-overlay-radius);
+}
+
+/* A pressed half of the pair squares off only its outer corners: the inner ones stay joined. */
+.file-detail-overlay-group > .file-detail-overlay-btn:is(:active:not(:disabled), [data-pressed]) {
+  border-radius: 0;
+}
+
+.file-detail-overlay-group > .file-detail-overlay-btn:first-child:is(:active:not(:disabled), [data-pressed]) {
+  border-top-left-radius: calc(var(--file-detail-overlay-size) * 0.3);
+  border-bottom-left-radius: calc(var(--file-detail-overlay-size) * 0.3);
+}
+
+.file-detail-overlay-group > .file-detail-overlay-btn:last-child:is(:active:not(:disabled), [data-pressed]) {
+  border-top-right-radius: calc(var(--file-detail-overlay-size) * 0.3);
+  border-bottom-right-radius: calc(var(--file-detail-overlay-size) * 0.3);
+}
+
+.file-detail-fullscreen-btn {
+  bottom: 12px;
+  right: 12px;
+}
+
+/* The votes (and in explore the favourite) sit at the screen's bottom right (PhoneActions),
+   always shown, where the search button is until a file opens. */
+.phone-actions {
+  --file-detail-overlay-size: var(--detail-action-size);
+  --file-detail-overlay-gap: 0.5rem;
+  --file-detail-overlay-radius: calc(var(--file-detail-overlay-size) / 2);
+  position: fixed;
+  z-index: 600;
+  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  bottom: var(--corner-button-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--file-detail-overlay-gap);
+}
+
+.phone-actions .file-detail-overlay-btn {
+  position: static;
+}
+
+/* With "Actions in fullscreen": the More actions button joins the exit button's row, on its left,
+   in its size and fill. The exit button keeps the corner. */
+body:has(.file-detail-frame.is-fullscreen) > .phone-actions {
+  --file-detail-overlay-size: var(--media-button-size);
+  --file-detail-overlay-radius: calc(var(--media-button-size) / 2);
+  z-index: 10000;
+  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + var(--media-button-size)) / 2 + var(--file-detail-overlay-gap));
+  bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--media-button-size)) / 2);
+}
+
+:root body:has(.file-detail-frame.is-fullscreen) > .phone-actions .file-detail-more-action {
+  --file-detail-overlay-size: var(--media-button-size);
+  --file-detail-overlay-radius: calc(var(--media-button-size) / 2);
+  width: var(--media-button-size);
+  height: var(--media-button-size);
+  border-color: transparent;
+  background: hsl(var(--muted) / 0.62);
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :root body:has(.file-detail-frame.is-fullscreen) > .phone-actions .file-detail-more-action:hover {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+body:has(.file-detail-frame.is-fullscreen) > .phone-actions .file-detail-overlay-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* The video bar stops short of the More actions button too. */
+body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
+  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + 3 * var(--media-button-size)) / 2 + 2 * var(--file-detail-overlay-gap));
+}
+
+/* The page scrolls under these: only the icon fades, or the tags would show through. */
+.phone-actions .file-detail-overlay-btn:disabled {
+  opacity: 1;
+}
+
+.phone-actions .file-detail-overlay-btn:disabled:not(.is-on) .file-detail-overlay-icon {
+  opacity: 0.4;
+}
+
+.phone-actions .file-detail-overlay-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The rightmost button, in the place and the size of the search button it replaces
+   while a file or post is open. */
+.phone-actions .file-detail-main-action {
+  width: var(--floating-button-size);
+  height: var(--floating-button-size);
+}
+
+.search-panel .panel-pills .file-detail-overlay-btn {
+  position: static;
+}
+
+.search-panel .file-detail-overlay-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* On the whole vote pair: a shadow per button would fall on its neighbour. */
+.phone-actions > :is(.file-detail-overlay-btn, .file-detail-overlay-group) {
+  border-radius: var(--file-detail-overlay-radius);
+  box-shadow: var(--floating-button-shadow);
+}
+
+/* Opacity keeps controls in the keyboard order; hidden controls must not take taps. */
+:is(.video-controls, .video-controls-play) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-controls {
+  transition: opacity 0.2s ease;
+}
+
+/* How far a double tap on a video's side jumped, shown on that side. */
+.video-skip-hint {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 12%;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  translate: 0 -50%;
+  animation: video-skip-hint 700ms var(--ease-out-quint) forwards;
+}
+
+.video-skip-hint.is-forward {
+  right: 12%;
+  left: auto;
+}
+
+@keyframes video-skip-hint {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+  }
+
+  20% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes video-skip-hint-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-skip-hint {
+    animation-name: video-skip-hint-fade;
+  }
+}
+
+/* A still mouse lets them hide, unless it rests on them. Touch browsers can keep
+   :hover after a tap, so only a mouse owns hover. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.video-controls, .video-controls-play):hover {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* A paused video keeps them, unless the person hid them with a tap or a click. */
+.file-detail-frame:is(
+    .is-overlay-active,
+    :has(:focus-visible),
+    :not(.is-overlay-dismissed):has(.video-controls:not(.is-playing))
+  )
+  :is(.video-controls, .video-controls-play) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A vote cooldown in place of the pair: a clock and the time left, as wide
+   as the two buttons it replaces. */
+.file-detail-overlay-cooldown {
+  width: calc(2 * var(--file-detail-overlay-size));
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+/* Anchored to the screen rather than to a panel, so it stays put while the
+   track slides underneath it. Centred where the corner button of the other
+   views sits (.phone-actions), so leaving fullscreen keeps the thumb still. */
+.file-detail-frame.is-fullscreen > .file-detail-fullscreen-btn {
+  z-index: 10000;
+  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
+  bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
+}
+
+/* The preview panels carry their own copy; in fullscreen only the
+   frame-level control should be visible. */
+.file-detail-frame.is-fullscreen
+  .file-detail-panel
+  .file-detail-fullscreen-btn {
+  display: none;
+}
+
+.file-detail-nav {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15%;
+  max-width: 80px;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--foreground-soft));
+  font-size: 2.75rem;
+  line-height: 1;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease;
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  padding: 0 1.25rem;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.file-detail-nav-left {
+  left: 0;
+  justify-content: flex-start;
+}
+
+.file-detail-nav-right {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.file-detail-nav-peek {
+  opacity: 1;
+}
+
+.file-detail-nav-peek.file-detail-nav-left {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+}
+
+.file-detail-nav-peek.file-detail-nav-right {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+}
+
+.file-detail-nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Keep navigation above the app's playback row. */
+.file-detail-panel.is-video .file-detail-nav {
+  bottom: calc(12px + var(--file-detail-overlay-size) + var(--file-detail-overlay-gap));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .file-detail-nav:hover {
+    opacity: 1;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.35),
+      rgba(0, 0, 0, 0)
+    );
+  }
+
+  .file-detail-nav-right:hover {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .file-detail-nav {
+    display: none;
+  }
+}
+
+.file-detail-body {
+  width: 100%;
+  max-width: none;
+  /* No horizontal padding of its own: .file-detail-media-wrap above it is
+     also flush, so both line up with .page-shell's own inset instead of
+     stacking a second one on top. */
+  @apply pt-4 pb-8;
+}
+
+/* Top-aligned, not centred: the action buttons are taller than the title,
+   and centring dropped the title below the line the buttons start on. */
+.file-detail-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+/* The title is the switch for its section's body. It takes the row's free
+   width so the tap target is the whole line beside the action buttons. */
+/* Sections bring their own divider above them; the first one has nothing
+   to be divided from. The comments' empty load marker can come first when
+   the sections above them are hidden. */
+.file-detail-body > .file-detail-section-divider:first-child,
+.file-detail-body > :empty:first-child + .file-detail-section-divider {
+  display: none;
+}
+
+.file-detail-star-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating bottom-centre chrome in the toast's place (the lens is
+   hidden while a file is open). The action is a text button: an outlined
+   one inside a pill puts a rounded rectangle inside a capsule and the two
+   profiles fight. */
+.file-detail-star-undo {
+  bottom: var(--toast-offset-bottom);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.file-detail-frame.is-fullscreen .file-detail-star-undo {
+  bottom: calc(12px + env(safe-area-inset-bottom) + 2 * (var(--file-detail-overlay-size) + var(--file-detail-overlay-gap)));
+}
+
+/* A message like any toast, so it wears the toast's fill and its action
+   the toast's underlined link (see the capsule rules above). */
+.file-detail-star-undo {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.file-detail-star-undo .btn-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Icon-only squares at every width. The labels these used to carry live in
+   each button's aria-label, which is what a screen reader reads anyway. */
+.file-detail-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+/* A small, quiet icon button that sits right next to a section's title. */
+.file-detail-ghost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+
+.file-detail-ghost-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) {
+  .file-detail-ghost-button:hover:not(:disabled) {
+    background: hsl(var(--secondary));
+    color: hsl(var(--foreground));
+  }
+}
+
+.file-detail-ghost-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.file-detail-refresh-button.is-loading svg {
+  animation: file-detail-rotate 0.9s linear infinite;
+}
+
+.file-detail-scan-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes file-detail-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.file-detail-section-title {
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: hsl(var(--foreground));
+}
+
+.file-detail-label,
+.file-detail-subtitle {
+  color: hsl(var(--foreground));
+}
+
+/* The sites a description can come from, under the title: one icon each, the open one ringed. */
+.file-detail-source-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  /* Room for the ring of the chosen source: the detail frame clips at this edge. */
+  padding: 2px;
+}
+
+.file-detail-source-pick {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.file-detail-source-pick .gallery-source-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.file-detail-source-pick .gallery-source-icon.is-active {
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+
+/* A description is the uploader's own prose: its line breaks are kept and
+   the measure is capped so a wide panel does not stretch it unreadable. */
+.file-detail-source-text {
+  max-width: 70ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The cut of a FoldedBox: the height is set inline, the fade only while the
+   content really overflows. The fade covers the last two lines and keeps them
+   faintly readable, so it hints at more text without hiding a block of it. */
+.folded-box.is-cut {
+  mask-image: linear-gradient(#000 calc(100% - 3rem), rgb(0 0 0 / 0.35));
+}
+
+.file-detail-comment + .file-detail-comment {
+  margin-top: 0.75rem;
+}
+
+.file-detail-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.125rem;
+}
+
+.file-detail-source-link {
+  color: hsl(var(--accent-link));
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .file-detail-source-link:hover {
+    text-decoration: underline;
+  }
+}
+
+.file-detail-source-quote {
+  margin: 0.25rem 0;
+  padding-left: 0.75rem;
+  border-left: 1px solid hsl(var(--border));
+}
+
+/* Muted like the other chips, so it reads as "something hidden here" and
+   not as a link. Once opened the text keeps a faint fill. */
+.file-detail-spoiler {
+  display: inline;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .file-detail-spoiler:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
+.file-detail-spoiler:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.file-detail-spoiler-text {
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: hsl(var(--muted));
+}
+
+.file-detail-section-divider {
+  height: 1px;
+  background: hsl(var(--border));
+  margin: 0.75rem 0 1rem;
+}
+
+/* The Sources pop-up: a big centred title, a row of cards to swipe
+   through, and the scan status with its button underneath. */
+.file-detail-sources-title {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.file-detail-source-carousel {
+  scrollbar-width: none;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 -1.5rem;
+  padding: 0 1.5rem 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* Proximity, not mandatory: a wheel moves the row a notch at a time,
+     and a mandatory snap would pull each notch back to the same card. */
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 1.5rem;
+}
+
+.file-detail-source-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* A fade on each side that still has cards beyond it, so the row reads as
+   one that continues. The scroll position drives the fades: none at the
+   start on the left, none at the end on the right, and none at all when
+   everything fits. Browsers without scroll timelines show no fade. */
+@property --carousel-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --carousel-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes carousel-fades {
+  0% {
+    --carousel-fade-start: 0px;
+    --carousel-fade-end: 2.5rem;
+  }
+
+  8%,
+  92% {
+    --carousel-fade-start: 2.5rem;
+    --carousel-fade-end: 2.5rem;
+  }
+
+  100% {
+    --carousel-fade-start: 2.5rem;
+    --carousel-fade-end: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .file-detail-source-carousel {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--carousel-fade-start),
+      #000 calc(100% - var(--carousel-fade-end)),
+      transparent
+    );
+    animation: carousel-fades linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+.file-detail-source-card {
+  position: relative;
+  flex: 0 0 11rem;
+  scroll-snap-align: start;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.25rem;
+  background: hsl(var(--card));
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+.file-detail-source-card:focus-within {
+  border-color: hsl(var(--primary));
+}
+
+@media (hover: hover) {
+  .file-detail-source-card:hover {
+    border-color: hsl(var(--primary));
+  }
+}
+
+.file-detail-source-card-link {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.file-detail-source-card-link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+
+/* The site's logo, far larger than the card and hanging off its left
+   edge, centred a little above the card's middle: the card crops it, so it
+   reads as a backdrop rather than a thumbnail. */
+.file-detail-source-logo {
+  position: absolute;
+  top: 42%;
+  left: -6rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.file-detail-source-logo > img,
+.file-detail-source-logo > svg {
+  display: block;
+  width: 16rem;
+  height: 16rem;
+  object-fit: contain;
+}
+
+.file-detail-source-logo > svg {
+  color: hsl(var(--muted-foreground));
+}
+
+/* Over the logo: the fade under the text keeps it readable whatever the
+   logo's colours are. */
+.file-detail-source-card-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  margin-top: 7rem;
+  padding: 1.25rem 0.875rem 0.875rem;
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--card) / 0),
+    hsl(var(--card) / 0.92) 1.25rem
+  );
+}
+
+.file-detail-source-card-actions {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.file-detail-source-card-actions svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* Share and copy, the card's actions after opening it, so they are filled. */
+.file-detail-source-action {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+@media (hover: hover) {
+  .file-detail-source-action:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.file-detail-source-action:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.file-detail-source-card-actions .file-detail-source-action svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.file-detail-sources-scan {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-detail-source-card {
+    transition: none;
+  }
+}
+
+/* Pool navigation: one row per pool the post belongs to, sitting above the
+   info section the way e621 puts it above a post. */
+.pool-nav-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pool-nav {
+  display: flex;
+  align-items: stretch;
+  /* Grid items refuse to shrink past their content without this, and a pool
+     name of a few words pushed Next off the side of a phone. */
+  min-width: 0;
+  gap: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background-color: hsl(var(--card));
+  padding: 0.375rem;
+}
+
+/* Filled pills with a coloured edge, like the description's source menu. */
+.pool-nav-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+  border: 1px solid hsl(var(--secondary));
+  border-radius: 999px;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.pool-nav-step:last-child {
+  padding: 0.25rem 0.625rem 0.25rem 0.875rem;
+}
+
+@media (hover: hover) {
+  .pool-nav-step:hover:not(:disabled) {
+    background-color: hsl(var(--muted));
+  }
+}
+
+.pool-nav-step:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.pool-nav-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The name takes the middle and grows: it is both the label and the way in
+   to the pool view. */
+.pool-nav-name {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  color: hsl(var(--accent-link));
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .pool-nav-name:hover {
+    background-color: hsl(var(--muted));
+  }
+}
+
+.pool-nav-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pool-nav-count {
+  flex: 0 0 auto;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The pool's own name is the page title here and runs to as many words as
+   the booru gave it, so the actions keep their line and never let it squeeze
+   them. Same shape as .file-detail-section-head, under the .pool- prefix the
+   rest of this view uses. */
+.pool-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Back on the left, the name beside it, the pool's own actions on the
+   right. */
+.pool-head-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Outside the desktop window the bar is no box: the back button leads, the actions trail. */
+.pool-head-bar {
+  display: contents;
+}
+
+.pool-head-bar > :first-child {
+  order: -1;
+}
+
+.pool-head-actions {
+  order: 1;
+}
+
+.file-detail-section-title.pool-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* The desktop window's bar holds the pool's buttons out of the heading's flow (useBarRoom). */
+.has-window-controls .pool-head-title {
+  margin-right: calc(var(--pool-bar-room, 0px) + 1rem);
+}
+
+/* One line of text that scrolls to its end and back when it is longer than its box
+   (components/MarqueeText.tsx). Clipped, so a long name never widens the page: iPhone would
+   zoom the whole screen out to fit it. */
+.marquee {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-text {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee.is-overflowing .marquee-text {
+    animation: marquee-scroll var(--marquee-duration) ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee.is-overflowing .marquee-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Still at either end for 15% of each pass (MarqueeText's PAUSE_SHARE split in two). */
+@keyframes marquee-scroll {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+
+  85%,
+  100% {
+    transform: translateX(calc(-1 * var(--marquee-distance)));
+  }
+}
+
+.pool-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Phone: label off, and the button falls back to the shared
+   .file-detail-icon-button square it already carries — a pool name wraps to
+   four lines beside two labelled buttons. The words stay in the accessible
+   name, so nothing is lost to a screen reader. The rule that grows them back
+   sits with the other min-width: 768px rules. */
+.pool-head-action-label {
+  display: none;
+}
+
+/* The pool view: a plain grid, because the pages are a sequence and reading
+   order beats packing density here. */
+.pool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  @apply gap-2;
+}
+
+.pool-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: hsl(var(--surface-media));
+}
+
+.pool-tile-img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.pool-tile-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+/* The parent/child strip: one row that scrolls sideways, so a group of ten
+   variants costs the same vertical space as a group of two. */
+.file-detail-relations {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.file-detail-relation {
+  position: relative;
+  flex: 0 0 auto;
+  width: 5.5rem;
+  padding: 0;
+  border: 1px solid hsl(var(--secondary));
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The post already open is in the strip for context, not to be clicked; it
+   is disabled rather than dimmed, since it is the one you are looking at. */
+.file-detail-relation:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Held space while the booru answers, so the strip does not shove the tags
+   down the page once it arrives. Only shown where the grid already knew
+   there was a group. */
+.file-detail-relation.is-pending {
+  height: 7rem;
+  cursor: default;
+  background-color: hsl(var(--muted));
+  animation: file-detail-relation-wait 1.2s ease-in-out infinite;
+}
+
+@keyframes file-detail-relation-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.file-detail-relation img {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+  object-fit: cover;
+}
+
+.file-detail-relation-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+.file-detail-relation-label {
+  display: block;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+}
+
+/* The post already on screen: a ring, plus the word "you are here" in its
+   title, because a colour is not a label. */
+.file-detail-relation.is-current {
+  border-color: hsl(var(--primary));
+}
+
+.file-detail-relation.is-current .file-detail-relation-label {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* One pastel per tag category, on the hues e621 and Danbooru file them
+   under. A pill carries its own fill and an ink of the same hue, both at a
+   fixed lightness, so the text stays readable on the dark and the light page. */
+.file-tag-pill,
+.file-tag-heading {
+  --tag-hue: 250;
+  --tag-chroma: 0.08;
+}
+
+[data-category='artist'] {
+  --tag-hue: 85;
+}
+
+[data-category='character'] {
+  --tag-hue: 150;
+}
+
+[data-category='copyright'] {
+  --tag-hue: 330;
+}
+
+[data-category='species'] {
+  --tag-hue: 45;
+}
+
+[data-category='lore'] {
+  --tag-hue: 120;
+}
+
+[data-category='invalid'] {
+  --tag-hue: 20;
+}
+
+[data-category='meta'] {
+  --tag-chroma: 0.01;
+}
+
+.file-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  background: oklch(0.87 var(--tag-chroma) var(--tag-hue));
+  color: oklch(0.27 var(--tag-chroma) var(--tag-hue));
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .file-tag-pill:has(.file-tag-select:hover) {
+    background: oklch(0.93 var(--tag-chroma) var(--tag-hue));
+  }
+}
+
+.file-tag-pill:has(.file-tag-select:focus-visible) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.file-tag-heading {
+  color: oklch(0.87 var(--tag-chroma) var(--tag-hue));
+}
+
+/* On a light page the heading takes the pill's ink instead of its fill. */
+:root:not(.dark) .file-tag-heading {
+  color: oklch(0.45 calc(var(--tag-chroma) * 1.5) var(--tag-hue));
+}
+
+.file-tag-remove {
+  line-height: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.file-tag-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.25rem -0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Editing is on: the pencil is tinted with the accent, lighter than a filled chip. */
+.file-detail-edit-tags-button.is-active,
+.file-detail-edit-tags-button.is-active:hover {
+  background: hsl(var(--primary) / 0.18);
+  color: hsl(var(--primary));
+}
+
+.credential-status {
+  cursor: default;
+  pointer-events: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.credential-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.credential-col {
+  flex: 0 1 400px;
+  width: 100%;
+  max-width: 400px;
+  min-width: 0;
+}
+
+/* A FurAffinity login: the username and both cookies on one line when the
+   card is wide enough, else the username alone above the two cookies. The
+   card's own width decides, not the window's. */
+/* One field under the other, as wide as a long key needs: the page is a
+   single column on every screen. */
+.credential-form {
+  container-type: inline-size;
+  max-width: 28rem;
+}
+
+.credential-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.credential-fields > .credential-username {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 36rem) {
+  .credential-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .credential-fields > .credential-username {
+    grid-column: auto;
+  }
+}
+
+.credential-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Whether a site reads, changes favorites and signs in: a chip in the list of sites, an icon on
+   the site's page. Each state has its own icon, so colour is not the only signal. */
+.site-access-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.site-access-chip.is-ok {
+  border-color: hsl(var(--success) / 0.45);
+  background: hsl(var(--success) / 0.12);
+}
+
+.site-access-chip.is-missing {
+  border-color: hsl(var(--warning) / 0.45);
+  background: hsl(var(--warning) / 0.12);
+}
+
+.site-access-chip.is-refused {
+  border-color: hsl(var(--destructive) / 0.45);
+  background: hsl(var(--destructive) / 0.12);
+}
+
+.site-row-logo,
+.site-head-logo {
+  flex: none;
+}
+
+/* The Accounts list and Add a site: one column, two once the page has room
+   for two rows side by side. Side by side, every row takes the same round
+   corners, since the first and last of a column are no longer the ends. */
+.site-list-wrap {
+  container-type: inline-size;
+}
+
+@container (min-width: 46rem) {
+  .site-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-list > .list-group-item,
+  .site-list > .list-group-item:is(:first-child, :last-child) {
+    border-radius: 1.25rem;
+  }
+}
+
+.site-row-logo > img,
+.site-row-logo > svg {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.site-head-logo > img,
+.site-head-logo > svg {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+.site-offer > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.site-access-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: hsl(var(--muted-foreground));
+}
+
+.site-access-chip > .site-access-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.site-access-icon.is-ok {
+  color: hsl(var(--success));
+}
+
+.site-access-icon.is-missing {
+  color: hsl(var(--warning));
+}
+
+.site-access-icon.is-refused {
+  color: hsl(var(--destructive));
+}
+
+.favorites-site-switch {
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.favorites-site-switch .form-check-label {
+  line-height: 1.25;
+}
+
+.favorites-switch-label-wrap {
+  line-height: 1.35;
+}
+
+.favorites-help-dot {
+  width: 0.92rem;
+  height: 0.92rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+  cursor: help;
+  flex-shrink: 0;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+  border: 0;
+  padding: 0;
+}
+
+.favorites-help-mobile {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .favorites-help-desktop {
+    display: none;
+  }
+
+  .favorites-help-mobile {
+    display: inline-flex;
+  }
+}
+
+/* A button with its help dot on its right end. The dot is a sibling, not a child: on touch
+   screens it is a button of its own, and a button cannot hold another. */
+.btn-help {
+  position: relative;
+  display: flex;
+}
+
+.btn-help > .btn {
+  padding-right: 1.75rem;
+}
+
+.btn-group > .btn-help > .btn {
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 0.5rem;
+  border-bottom-left-radius: 1rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
+.btn-help > .favorites-help-dot {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.explore-site-error {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* On a selected button the dot would vanish into a background of its own
+   colour, so it swaps foreground and background. */
+.btn-primary .favorites-help-dot {
+  color: hsl(var(--primary));
+  background: hsl(var(--primary-foreground));
+}
+
+.btn-help > .btn-primary ~ .favorites-help-dot {
+  color: hsl(var(--primary));
+  background: hsl(var(--primary-foreground));
+}
+
+@media (min-width: 768px) {
+
+  .pool-head-action {
+    width: auto;
+    min-width: 0;
+    gap: 0.35rem;
+    padding: 0 0.75rem;
+  }
+
+  .pool-head-action-label {
+    display: inline;
+  }
+}
+
+.source-progress-bar {
+  display: flex;
+  gap: 0.1875rem;
+  height: 0.625rem;
+}
+
+.source-progress-segment {
+  border-radius: 999px;
+}
+
+.source-progress-stopped {
+  background: hsl(var(--input));
+}
+
+.source-progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+}
+
+.source-progress-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.source-progress-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+@media (max-width: 767.98px) {
+  .page-shell {
+    /* Bottom padding clears the fixed .search-lens (capsule height + its own
+       offset) so the last row of content never sits underneath it. */
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  /* The lens is hidden while a file is open; the last row clears the action buttons
+     fixed at the bottom right. */
+  .page-shell:has(.file-detail-frame) {
+    padding-bottom: calc(var(--corner-button-edge) + var(--floating-button-size) + 0.5rem);
+  }
+
+  /* .page-chrome's own padding stacks on .page-shell's and costs 32px a
+     side — 16% of a phone screen. Drop it and let .page-shell own the
+     margin. (The shell cards' own double-padding is now removed globally,
+     see .content-shell-card/.settings-section-card > .card-body above.) */
+  .page-chrome,
+  .file-detail-layer {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .settings-section + .settings-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+
+}
+
+/* Settings → Matching images: one choice for copies, then matching by thumbnail. */
+.duplicate-handling-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.duplicate-intro,
+.duplicate-note {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+.duplicate-note {
+  margin: 0.5rem 0.25rem 0;
+  font-size: 0.875rem;
+}
+
+.duplicate-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.duplicate-choice > .form-check-input {
+  flex: none;
+  margin: 0;
+}
+
+.duplicate-sites {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* Like the sections under a file: rows of three squares, whatever the number of sites. */
+.duplicate-sites > .panel-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+/* Taller than the search panel's choices, which the desktop shortens later in this file. */
+.duplicate-sites > .btn-group.panel-choice > .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 5rem;
+  border-radius: 0.75rem;
+}
+
+.duplicate-note a,
+.duplicate-sites a {
+  color: hsl(var(--primary));
+}
+
+.duplicate-site-logo > img,
+.duplicate-site-logo > svg {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.duplicate-sites > .panel-choice > .btn > .truncate {
+  max-width: 100%;
+}
+
+.duplicate-status,
+.duplicate-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.duplicate-status svg,
+.duplicate-error svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.duplicate-error {
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--destructive) / 0.12);
+  color: hsl(var(--destructive));
+}
+
+/* A row another page linked to lights up once, so the eye lands on it. */
+.settings-row-asked {
+  animation: settings-row-asked 2s ease-out;
+}
+
+@keyframes settings-row-asked {
+  from {
+    background-color: hsl(var(--primary) / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-row-asked {
+    animation: none;
+  }
+}
+
+/* Explore's first load: a spinner above its caption. */
+.explore-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+}
+
+/* The Expressive progress bar: a wave in the page's colour fills a flat track. */
+.wavy-progress {
+  width: 15rem;
+  max-width: 100%;
+  height: 1rem;
+  overflow: visible;
+}
+
+.wavy-progress-wave,
+.wavy-progress-rest {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.wavy-progress-wave {
+  stroke: hsl(var(--primary));
+  animation: wavy-progress-shift 1.6s linear infinite;
+}
+
+.wavy-progress-fill {
+  transition: width 300ms ease-out;
+}
+
+.wavy-progress-rest {
+  stroke: hsl(var(--foreground) / 0.2);
+}
+
+.wavy-progress-end {
+  fill: hsl(var(--primary));
+}
+
+/* Unknown progress: the stretch of wave enters on the left and leaves on the right. */
+.wavy-progress-travel {
+  animation: wavy-progress-travel 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes wavy-progress-travel {
+  from {
+    transform: translateX(-84px);
+  }
+
+  to {
+    transform: translateX(252px);
+  }
+}
+
+@keyframes wavy-progress-shift {
+  to {
+    transform: translateX(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavy-progress-wave {
+    animation: none;
+  }
+
+  .wavy-progress-fill {
+    transition: none;
+  }
+
+  .wavy-progress-travel {
+    animation: none;
+    transform: translateX(84px);
+  }
+}
+
+/* What takes the loader's place when nothing came back. The top padding is
+   the loader's own plus its spinner and gap, so the words stay where
+   "Loading images…" was. */
+.explore-empty {
+  padding: 7rem 0 4rem;
+  text-align: center;
+}
+
+.gallery-empty {
+  padding: 11rem 0 4rem;
+  text-align: center;
+}
+
+/* Sits right under an empty result's message, so that one loses its bottom padding. */
+.explore-empty:has(+ .explore-period-note) {
+  padding-bottom: 1rem;
+}
+
+.explore-period-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+/* The video bar: one floating pill along the bottom of the picture, in the
+   overlay buttons' fill, that stops short of the fullscreen button so the
+   two share a row. */
+.video-controls {
+  position: absolute;
+  z-index: 6;
+  left: 12px;
+  right: calc(12px + var(--file-detail-overlay-size) + var(--file-detail-overlay-gap));
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--file-detail-overlay-gap);
+  height: var(--file-detail-overlay-size);
+  transition: opacity 0.2s ease;
+}
+
+/* Play and pause sit in the middle of the picture, larger than the buttons in
+   its corners; the bar carries the time, the seek track and the volume. */
+.file-detail-overlay-btn.video-controls-play {
+  --file-detail-overlay-size: 4rem;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+/* Round to play, squared off to pause. The shape follows playback alone, not the press:
+   a press held as a squircle would hold back the change to round when it pauses. */
+.file-detail-overlay-btn.video-controls-play:not(.is-playing) {
+  border-radius: 50%;
+}
+
+.file-detail-overlay-btn.video-controls-play.is-playing {
+  border-radius: calc(var(--file-detail-overlay-size) * 0.3);
+}
+
+.video-controls-play .file-detail-overlay-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.video-controls-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  color: hsl(var(--foreground-soft));
+}
+
+/* Beside the exit button, at its height. */
+.file-detail-frame.is-fullscreen .video-controls {
+  left: max(var(--corner-button-edge), env(safe-area-inset-left));
+  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + var(--file-detail-overlay-size)) / 2 + var(--file-detail-overlay-gap));
+  bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
+}
+
+.video-controls-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-radius 0.3s var(--ease-spring);
+}
+
+@media (hover: hover) {
+  .video-controls-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.video-controls-btn:is(:active, [data-pressed]) {
+  border-radius: 0.5rem;
+}
+
+.video-controls-btn:focus-visible,
+.video-range:focus-visible,
+.settings-range:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.video-controls-btn > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.video-controls-time {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A slider in the Expressive shape: a thick track filled in the page's
+   colour up to a tall, thin handle. --progress is set inline. Video controls
+   and Settings share it. */
+.video-range,
+.settings-range {
+  appearance: none;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+
+.video-range::-webkit-slider-runnable-track,
+.settings-range::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    hsl(var(--primary)) var(--progress, 0%),
+    var(--range-rest, rgba(255, 255, 255, 0.28)) var(--progress, 0%)
+  );
+}
+
+.video-range::-moz-range-track,
+.settings-range::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    hsl(var(--primary)) var(--progress, 0%),
+    var(--range-rest, rgba(255, 255, 255, 0.28)) var(--progress, 0%)
+  );
+}
+
+.video-range::-webkit-slider-thumb,
+.settings-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.25rem;
+  height: 1.25rem;
+  margin-top: -0.375rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.video-range::-moz-range-thumb,
+.settings-range::-moz-range-thumb {
+  width: 0.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+/* On the page rather than over a picture, the unfilled track takes the text colour. */
+.settings-range {
+  --range-rest: hsl(var(--foreground) / 0.2);
+  width: 100%;
+}
+
+.video-controls-seek {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.video-controls-volume {
+  flex: 0 0 4rem;
+}
+
+/* A phone sets its volume with its own buttons, and the row is short. */
+@media (max-width: 639.98px), (pointer: coarse) {
+  .video-controls-bar {
+    padding-inline: 0.5rem;
+  }
+
+  .video-controls-volume {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-controls,
+  .video-controls-btn {
+    transition: none;
+  }
+}
+
+/* A select whose list can be styled, where the browser allows it: the list
+   opens as a rounded panel of the app's own, a small gap under the field,
+   with its rows shaped like the buttons. Elsewhere the list stays the
+   system's. */
+@supports (appearance: base-select) {
+  .form-select,
+  .form-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .form-select {
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: border-radius 0.3s var(--ease-spring);
+  }
+
+  /* The same chevron the other icons are drawn with, in the text colour. */
+  .form-select::picker-icon {
+    content: '';
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate 0.3s var(--ease-spring);
+  }
+
+  .form-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .form-select::picker(select) {
+    min-width: anchor-size(width);
+    /* Half of the next option makes the scrollable list visible. */
+    max-height: min(calc(7.5 * (1lh + 1rem) + 0.375rem + 2px), calc(100dvh - 2rem));
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.25rem;
+    background: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .form-select option {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .form-select option:focus-visible {
+    background: hsl(var(--muted));
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .form-select option:hover {
+      background: hsl(var(--muted));
+      outline: none;
+    }
+  }
+
+  .form-select option:checked {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+
+  .form-select option::checkmark {
+    display: none;
+  }
+}
+
+/* Opening a file and closing it (lib/viewTransitions.ts). The page left is a
+   still copy of its elements, fixed where it showed: Chromium draws a
+   view-transition picture of it white under a fractional display scale. Both
+   sit where the pinned headings do (400), over the desktop window bar (300)
+   and under the menu. */
+.page-leaving {
+  position: fixed;
+  z-index: 400;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: hsl(var(--page-background));
+}
+
+.page-shell.is-rising {
+  position: relative;
+  z-index: 401;
+  animation: 0.4s cubic-bezier(0.2, 0, 0, 1) both vt-rise;
+}
+
+/* The tile's picture flying to the file's, over the page rising (402). */
+.page-hero {
+  position: fixed;
+  z-index: 402;
+  margin: 0;
+  object-fit: cover;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.file-detail-media-wrap[data-landing]::before,
+.file-detail-media-wrap[data-landing] .file-detail-media {
+  visibility: hidden;
+}
+
+.page-leaving.is-sinking {
+  animation: 0.25s cubic-bezier(0.3, 0, 1, 1) both vt-sink;
+}
+
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4rem);
+  }
+}
+
+@keyframes vt-sink {
+  to {
+    opacity: 0;
+    transform: translateY(4rem);
+  }
+}
+
+/* The swipe from the left edge (lib/edgeSwipeBack.ts) moves the two pictures
+   by hand: the page being left slides over the one it returns to. */
+:root:active-view-transition-type(swipe-back)::view-transition-group(root),
+:root:active-view-transition-type(swipe-back)::view-transition-old(root),
+:root:active-view-transition-type(swipe-back)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root:active-view-transition-type(swipe-back)::view-transition-old(root) {
+  z-index: 1;
+  box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    /* Same clearance for the last row of content as on a phone. */
+    padding-bottom: 6rem;
+  }
+
+  .page-shell:has(.file-detail-frame) {
+    padding-bottom: 1rem;
+  }
+}
+
+/* The 6rem above clears the search lens. A page without one, such as Settings, would only
+   scroll into empty space. */
+.search-lens-slot:empty + .page-shell:not(:has(.file-detail-frame)) {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+/* A wide screen has room to keep the menu showing, with the page beside it. */
+@media (min-width: 1024px) {
+  .app-menu {
+    position: fixed;
+    z-index: 500;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 15.5rem;
+    border-right: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+
+  .app-menu.is-hidden {
+    display: none;
+  }
+
+  .app-menu:not(.is-hidden) ~ .page-shell {
+    padding-top: 1.25rem;
+    padding-left: 16.5rem;
+  }
+
+  .app-menu:not(.is-hidden) ~ .page-shell .selection-bar {
+    --selection-bar-left: calc(15.5rem + var(--corner-button-edge));
+  }
+
+  .app-menu-drawer {
+    display: none;
+  }
+
+  .update-card.is-in-menu {
+    display: flex;
+  }
+
+  .update-card.is-in-page {
+    display: none;
+  }
+
+  .app-menu-button {
+    display: none;
+  }
+
+  .app-menu-link {
+    height: 2.75rem;
+  }
+
+  :root {
+    --corner-button-edge: 1.5rem;
+  }
+
+  /* Anchored over the lens, with the page still showing around it. A click
+     outside closes it. */
+  .search-panel {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    left: auto;
+    width: 33.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.75rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Floating over the lens, with the page around it. */
+  .search-panel::after {
+    display: none;
+  }
+
+  .search-panel-scrim {
+    background: transparent;
+  }
+
+  /* A click outside closes the panel here, so only the keyboard needs this. */
+  .search-panel-grabber:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .search-panel-head {
+    padding-top: 1rem;
+  }
+
+  .search-panel-foot .gallery-control-search-input {
+    height: 2.75rem;
+    font-size: 0.875rem;
+  }
+
+  .btn.panel-pill,
+  .btn-group.panel-choice .btn {
+    height: 2.25rem;
+  }
+
+  .search-panel .file-detail-overlay-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .btn-group.explore-period > button.btn {
+    flex-basis: 2.25rem;
+  }
+}
+
+/* The icon stands in for the menu button once that button is gone. */
+@media (max-width: 1023.98px) {
+  .page-title-icon {
+    display: none;
+  }
+}
+
+/* A choice dialog with three actions or more reads as a menu: the plain
+   actions stack as one segmented group, the settings list's shape, and a
+   separated action (such as a destructive one) stands on its own below. */
+/* A tag's dialog: its name, and a small button that copies it beside the name. */
+.confirm-title-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.confirm-title-copy > button {
+  flex: none;
+  color: hsl(var(--muted-foreground));
+}
+
+.confirm-menu {
+  gap: 2px;
+}
+
+/* Apart from the rows above it by space alone. */
+.confirm-menu > .confirm-menu-separated {
+  margin-top: 0.75rem;
+}
+
+.confirm-menu > [data-slot='button'] {
+  border-radius: 999px;
+}
+
+.confirm-menu > .confirm-menu-item {
+  border-radius: 0.5rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+@media (hover: hover) {
+  .confirm-menu > .confirm-menu-item:hover {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+.confirm-menu > .confirm-menu-item.is-destructive {
+  color: hsl(var(--destructive));
+}
+
+@media (hover: hover) {
+  .confirm-menu > .confirm-menu-item.is-destructive:hover {
+    background: hsl(var(--destructive) / 0.2);
+    color: hsl(var(--destructive));
+  }
+}
+
+.confirm-menu > .confirm-menu-item:first-child {
+  border-top-left-radius: 1.25rem;
+  border-top-right-radius: 1.25rem;
+}
+
+.confirm-menu > .confirm-menu-item:has(+ hr),
+.confirm-menu > .confirm-menu-item:not(:has(~ .confirm-menu-item)) {
+  border-bottom-left-radius: 1.25rem;
+  border-bottom-right-radius: 1.25rem;
+}
+
+/* Cancel sits a step below the group. */
+.confirm-menu > :last-child {
+  margin-top: 0.5rem;
+}
+
+/* === Switch ===
+   Material 3's switch by default (Google's tokens: a 52×32 track with a
+   2px outline, a handle of 16px off, 24px on and 28px while pressed). The
+   track is the content box: border-box sizing, so the handle's offsets are measured
+   inside the 2px outline. */
+.form-switch {
+  gap: 0.75rem;
+  padding-left: 0;
+}
+
+.form-check-input[role='switch'] {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid hsl(var(--input));
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.form-check-input[role='switch']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: hsl(var(--input));
+  transform: translateY(-50%);
+  transition:
+    left 300ms var(--ease-spring),
+    width 300ms var(--ease-spring),
+    height 300ms var(--ease-spring),
+    background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .form-check-input[role='switch']:hover:not(:checked)::before {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+.form-check-input[role='switch']:checked {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+}
+
+.form-check-input[role='switch']:checked::before {
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: hsl(var(--primary-foreground));
+}
+
+/* Pressed: the handle grows to 28px about its own centre. */
+.form-check-input[role='switch']:active::before {
+  left: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.form-check-input[role='switch']:checked:active::before {
+  left: 20px;
+}
+
+.form-check-input[role='switch']:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.form-check-input[role='switch']:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-check-input[role='switch']::before {
+    transition: none;
+  }
+}
+
+/* === Tonal controls ===
+   Nothing is outlined. A control is a fill, its edge the same colour as the
+   fill; an unchosen control is a quieter container colour than the chosen
+   one, which takes the accent. Groups of rows sit on the section panel.
+   The colours come from the tokens in index.css. */
+:root .btn-outline-light {
+  border-color: hsl(var(--muted));
+  background: hsl(var(--muted));
+}
+
+@media (hover: hover) {
+  :root .btn-outline-light:hover {
+    border-color: hsl(var(--secondary));
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+:root .btn-primary {
+  border-color: hsl(var(--primary));
+}
+
+:root :is(.form-control, .form-select) {
+  border-color: hsl(var(--muted));
+  background: hsl(var(--muted));
+  box-shadow: none;
+}
+
+:root .list-group-segmented > .list-group-item {
+  border-color: hsl(var(--section));
+  background: hsl(var(--section));
+}
+
+@media (hover: hover) {
+  :root .list-group-segmented > :is(a, button).list-group-item:hover {
+    border-color: hsl(var(--muted));
+    background: hsl(var(--muted));
+  }
+}
+
+/* A plain list is one panel; its rows are split by the page showing
+   through. */
+:root .list-group:not(.list-group-segmented) {
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.5rem;
+  background: hsl(var(--section));
+}
+
+:root .list-group:not(.list-group-segmented) > .list-group-item {
+  padding: 0.875rem 1.25rem;
+  border-color: hsl(var(--page-background));
+  border-bottom-width: 2px;
+}
+
+:root .list-group:not(.list-group-segmented) > .list-group-item:last-child {
+  border-bottom-width: 0;
+}
+
+:root .card {
+  border-color: hsl(var(--section));
+  background: hsl(var(--section));
+  box-shadow: none;
+}
+
+:root .btn.border-secondary {
+  border-color: hsl(var(--muted));
+  background: hsl(var(--muted));
+}
+
+@media (hover: hover) {
+  :root .btn.border-secondary:hover {
+    border-color: hsl(var(--secondary));
+    background: hsl(var(--secondary));
+  }
+}
+
+/* Coloured outline buttons become a faint fill of their colour, edge
+   included, and a stronger one on hover. */
+:root .btn-outline-danger {
+  --tonal: var(--destructive);
+}
+
+:root .btn-outline-danger {
+  border-color: transparent;
+  background: hsl(var(--tonal) / 0.16);
+}
+
+@media (hover: hover) {
+  :root .btn-outline-danger:hover {
+    background: hsl(var(--tonal) / 0.3);
+    color: hsl(var(--tonal));
+  }
+}
+
+/* A boxed group of settings (a configured site, a saved login) is a panel
+   too, one step up from the page. */
+:root .rounded.border.border-secondary {
+  padding: 1.25rem;
+  border-color: hsl(var(--section));
+  border-radius: 1.5rem;
+  background: hsl(var(--section));
+}
+
+/* A one-line box (a saved login) keeps less height than a full panel. */
+:root .rounded.border.border-secondary.credential-card {
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+}
+
+:root .floating-capsule {
+  border-color: hsl(var(--card));
+}
+
+/* The buttons and the video bar on a picture take the same tonal fill as
+   the page's controls (the description's source picker beside them), so
+   the viewer reads as part of the page. A hover tints them like any other
+   control; a chosen one (.is-on) keeps the accent. */
+:root :is(.file-detail-overlay-btn, .video-controls-bar) {
+  border-color: hsl(var(--muted));
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  /* The unplayed part of a slider, in the bar's own ink. */
+  --range-rest: hsl(var(--foreground) / 0.2);
+}
+
+/* On the picture the fill lets it show through, dark enough to keep the icons readable. */
+:root .file-detail-frame :is(.file-detail-overlay-btn:not(.is-on), .video-controls-bar) {
+  border-color: transparent;
+  background: hsl(var(--muted) / 0.62);
+}
+
+/* The controls on a tile wear the same see-through fill as those on the open picture. */
+:root
+  .gallery-thumb
+  :is(
+    .gallery-chip:not(.is-voted),
+    .card-video-track,
+    .explore-action-btn:not(.is-active),
+    .explore-video-play,
+    .gallery-source-icon
+  ) {
+  background: hsl(var(--muted) / 0.62);
+  color: hsl(var(--foreground));
+}
+
+@media (hover: hover) {
+  :root .file-detail-overlay-btn:hover:not(.is-on) {
+    border-color: hsl(var(--secondary));
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+/* The search button's colors, also on hover like the search button. */
+:root .phone-actions .file-detail-more-action:is(*, :hover) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Larger than the other buttons in the row, so it squares off from its own size. */
+:root .phone-actions .file-detail-main-action {
+  --file-detail-overlay-size: var(--floating-button-size);
+  --file-detail-overlay-radius: calc(var(--floating-button-size) / 2);
+}
+
+/* Squares off under the pointer as the search button it replaces does. */
+@media (hover: hover) {
+  :root .phone-actions .file-detail-main-action:hover {
+    border-radius: 1.25rem;
+  }
+}
+
+/* A site card (Sources dialog, booru suggestions) is its own fill, edged
+   in the same colour until it is pointed at. */
+:root .file-detail-source-card {
+  border-color: hsl(var(--card));
+}
+
+:root .file-detail-source-card:focus-within {
+  border-color: hsl(var(--primary));
+}
+
+@media (hover: hover) {
+  :root .file-detail-source-card:hover {
+    border-color: hsl(var(--primary));
+  }
+}
+
+/* The pool bar is a section panel; its steps are tonal pills like the
+   other icon buttons. */
+:root .pool-nav {
+  border-color: transparent;
+  background: hsl(var(--section));
+}
+
+:root .pool-nav-step {
+  border-color: hsl(var(--muted));
+  background: hsl(var(--muted));
+}
+
+@media (hover: hover) {
+  :root .pool-nav-step:hover:not(:disabled) {
+    border-color: hsl(var(--secondary));
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+/* Opening a Settings page slides it over the list, and leaving it slides it
+   back (lib/settingsSlide.ts). The page being left is a copy of its elements:
+   Chromium draws a view-transition picture of it white under a fractional
+   display scale. The stacking and clipping last only while the pages move.
+   The layer sits where the pinned headings do (400), over the desktop window
+   bar (300) and under the menu: lower, the bar would cover the headings. */
+.settings-leaving {
+  display: none;
+}
+
+.settings-stage[data-slide] {
+  position: relative;
+  z-index: 400;
+  /* The moving pages reach the edges of their column and of the window, over the padding around
+     the stage: inset, the shadow shows above them and their sides are cut. */
+  margin: calc(-1 * var(--slide-edge-top)) calc(-1 * var(--slide-edge-right)) calc(-1 * var(--slide-edge-bottom))
+    calc(-1 * var(--slide-edge-left));
+  overflow-x: clip;
+}
+
+.settings-stage[data-slide] > .settings-page {
+  position: relative;
+  background: hsl(var(--page-background));
+}
+
+.settings-stage[data-slide] > .settings-page,
+.settings-leaving > * {
+  padding: var(--slide-edge-top) var(--slide-edge-right) var(--slide-edge-bottom) var(--slide-edge-left);
+}
+
+/* A moving page is what its fixed parts are placed in: this keeps the bar's buttons in the bar. */
+.has-window-controls .settings-stage[data-slide] .settings-subpage-back {
+  top: var(--slide-window-top);
+}
+
+/* Fixed to the page's column, so the copy is clipped there and the menu beside it stays clear. */
+.settings-stage[data-slide] > .settings-leaving {
+  display: block;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.settings-leaving > * {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: hsl(var(--page-background));
+}
+
+.settings-stage[data-slide='push'] > .settings-page {
+  z-index: 1;
+  animation: 0.4s cubic-bezier(0.2, 0, 0, 1) both ios-push-in;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.35);
+}
+
+.settings-stage[data-slide='push'] > .settings-leaving > * {
+  animation: 0.4s cubic-bezier(0.2, 0, 0, 1) both ios-push-under;
+}
+
+.settings-stage[data-slide='pop'] > .settings-leaving {
+  z-index: 1;
+}
+
+.settings-stage[data-slide='pop'] > .settings-leaving > * {
+  animation: 0.4s cubic-bezier(0.2, 0, 0, 1) both ios-pop-out;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.35);
+}
+
+.settings-stage[data-slide='pop'] > .settings-page {
+  animation: 0.4s cubic-bezier(0.2, 0, 0, 1) both ios-pop-under;
+}
+
+@keyframes ios-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ios-push-under {
+  to {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes ios-pop-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ios-pop-under {
+  from {
+    transform: translateX(-30%);
+  }
+}
+
+/* === Appearance settings === */
+.appearance-group {
+  margin: 0 0 0.75rem;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: hsl(var(--section));
+  min-width: 0;
+}
+
+.appearance-group-title {
+  margin-bottom: 0.625rem;
+  padding: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Settings → Extra: a short heading over each list of options. */
+.extra-group + .extra-group {
+  margin-top: 1.5rem;
+}
+
+.extra-group-title {
+  padding-inline: 1rem;
+}
+
+/* The app lock: over everything, including toasts and open dialogs. */
+.app-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  /* A short phone in landscape cannot fit the keypad. */
+  overflow-y: auto;
+}
+
+.app-lock-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: hsl(var(--primary));
+}
+
+.app-lock-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.app-lock-cancel {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 1rem;
+  padding: 0.5rem;
+  color: hsl(var(--primary));
+  font-size: 1rem;
+}
+
+/* One line tall even when empty, so the keypad does not jump when an error appears. */
+.app-lock-message {
+  min-height: 1.5em;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.app-lock-message[role='alert'] {
+  color: hsl(var(--destructive));
+}
+
+.app-lock-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: min(100%, 17rem);
+}
+
+.app-lock-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 13rem;
+  min-height: 0.875rem;
+}
+
+.app-lock-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid hsl(var(--primary));
+  border-radius: 50%;
+  transition: background-color 120ms ease-out;
+}
+
+.app-lock-dot.is-filled {
+  background: hsl(var(--primary));
+}
+
+.app-lock-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 4.5rem);
+  gap: 1rem 1.5rem;
+}
+
+.app-lock-key,
+.app-lock-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.app-lock-key {
+  border-radius: 50%;
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.app-lock-key:active {
+  background: hsl(var(--muted-foreground) / 0.5);
+  transform: scale(0.94);
+}
+
+.app-lock-key.is-quiet {
+  background: transparent;
+}
+
+.app-lock-key svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.app-lock-key:disabled {
+  opacity: 0.35;
+}
+
+.app-lock-submit {
+  width: 100%;
+}
+
+.appearance-group-description {
+  margin-bottom: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+}
+
+.appearance-accents {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* Room for the chosen swatch's ring, which the scroll box would clip. */
+  padding: 0.375rem;
+  margin: -0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  /* Snapping to the padding's edge would cut the first swatch's ring. */
+  scroll-padding-inline: 0.375rem;
+}
+
+.appearance-accents::-webkit-scrollbar {
+  display: none;
+}
+
+.appearance-accent-copy {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+}
+
+.appearance-accent {
+  /* Holds its hidden radio, which would otherwise be placed against the
+     page and widen it past the screen. */
+  position: relative;
+  flex: none;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.appearance-accent-swatch {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1.5rem;
+  background: var(--swatch);
+  transition:
+    border-radius 350ms var(--ease-spring),
+    box-shadow 200ms ease;
+}
+
+/* The chosen swatch squares off and gets a ring of its own colour. */
+.appearance-accent:has(input:checked) .appearance-accent-swatch {
+  border-radius: 0.875rem;
+  box-shadow:
+    0 0 0 3px hsl(var(--section)),
+    0 0 0 5px var(--swatch);
+}
+
+.appearance-accent:has(input:focus-visible) .appearance-accent-swatch {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appearance-accent-swatch {
+    transition: none;
+  }
+}
+
+/* One group of six in two rows of three (six labels in one row do not fit a phone), rounded at
+   the block's own corners only. */
+.preferred-sites > .panel-choice,
+.appearance-sections > .panel-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.preferred-sites > .btn-group.panel-choice > .btn {
+  align-self: stretch;
+  height: auto;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+}
+
+.preferred-sites > .panel-choice > .btn > .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.preferred-sites > .panel-choice > .btn[aria-pressed='false'] {
+  color: hsl(var(--muted-foreground));
+  filter: grayscale(1);
+}
+
+.preferred-sites > .panel-choice > .btn:first-child:nth-last-child(3n + 2) {
+  grid-column: span 2;
+}
+
+.preferred-sites > .panel-choice > .btn:first-child:nth-last-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+.preferred-sites > .panel-choice > .btn,
+.appearance-sections > .panel-choice > .btn {
+  border-radius: 0.5rem;
+}
+
+.appearance-sections > .panel-choice > .btn:nth-child(1) {
+  border-top-left-radius: 1rem;
+}
+
+.appearance-sections > .panel-choice > .btn:nth-child(3) {
+  border-top-right-radius: 1rem;
+}
+
+.appearance-sections > .panel-choice > .btn:nth-last-child(3) {
+  border-bottom-left-radius: 1rem;
+}
+
+.appearance-sections > .panel-choice > .btn:last-child {
+  border-bottom-right-radius: 1rem;
+}
+
+.appearance-mode {
+  display: flex;
+  width: 100%;
+}
+
+.appearance-mode > .btn {
+  flex: 1 1 0;
+}
+
+.quick-action-page {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.quick-action-page + .quick-action-page {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.quick-action-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.quick-action-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--detail-action-size);
+  min-width: var(--detail-action-size);
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  transition: border-radius 350ms var(--ease-spring), box-shadow 200ms ease;
+}
+
+.quick-action-icon > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.quick-action-icon > svg + svg {
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  box-sizing: content-box;
+  border-left: 1px solid hsl(var(--border));
+}
+
+.quick-action-pair {
+  padding: 0 0.75rem;
+}
+
+.quick-action-none {
+  border: 2px dashed hsl(var(--border));
+  background: transparent;
+}
+
+.quick-action-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.875rem;
+}
+
+.quick-action-choice {
+  /* Holds its hidden radio, like .appearance-accent. */
+  position: relative;
+  display: grid;
+  /* Centred under a longer label, the first icon would leave the page's left edge. */
+  justify-items: start;
+  gap: 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.quick-action-choice:has(input:checked) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+/* The chosen icon squares off and gets a ring, like the chosen accent. */
+.quick-action-choice:has(input:checked) .quick-action-icon {
+  border-radius: 0.875rem;
+  box-shadow:
+    0 0 0 3px hsl(var(--section)),
+    0 0 0 5px hsl(var(--primary));
+}
+
+.quick-action-choice:has(input:focus-visible) .quick-action-icon {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-action-icon {
+    transition: none;
+  }
+}
+
+.trash-thumb {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background-color: hsl(var(--muted));
+}
+
+.file-detail-media-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 16rem;
+  padding: 1.5rem;
+  text-align: center;
+  background-color: hsl(var(--background) / 0.85);
+}
+
+/* Shown while files are dragged over the window; the drop itself is caught on
+   the window, so the overlay must not take pointer events. */
+.file-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: hsl(var(--background) / 0.8);
+  outline: 3px dashed hsl(var(--primary));
+  outline-offset: -1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Posts a sync saved above an open Subscriptions feed. Sticks under the heading without taking
+   room, so the posts on screen stay where they are. */
+.explore-new-posts {
+  position: sticky;
+  z-index: 300;
+  top: calc(3.25rem + env(safe-area-inset-top));
+  display: flex;
+  justify-content: center;
+  height: 0;
+  overflow: visible;
+}
+
+.explore-new-posts-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px hsl(0 0% 0% / 0.25);
+  cursor: pointer;
+}
+
+.explore-new-posts-button > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.explore-new-posts-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Selection mode (features/selection). A long press selects, so the browser's own image
+   menu and text selection must not take it. */
+[data-select-key] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The colour around selected tiles (features/selection/SelectionLayer.tsx): one shape under
+   the tiles of its grid, which shows through the gaps. */
+.gallery-masonry {
+  position: relative;
+}
+
+.selection-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: hsl(var(--primary));
+  pointer-events: none;
+}
+
+/* Colour is not the only signal: a selected tile also carries a check, in its middle. */
+.selection-check {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 0 0 0.375rem hsl(0 0% 0% / 0.25);
+  transform: translate(-50%, -50%);
+  animation: selection-check-in 220ms cubic-bezier(0.3, 0.7, 0.2, 1.3) both;
+  pointer-events: none;
+}
+
+.selection-check > svg {
+  width: 2rem;
+  height: 2rem;
+  stroke-width: 2.5;
+}
+
+@keyframes selection-check-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-check {
+    animation: none;
+  }
+}
+
+/* Over the page, under menus and dialogs, like the phone actions. */
+.selection-bar {
+  --selection-bar-left: max(var(--corner-button-edge), env(safe-area-inset-left));
+  position: fixed;
+  z-index: 600;
+  /* Bottom right, on the row of the corner buttons it hides. */
+  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  bottom: var(--corner-button-edge);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  height: var(--floating-button-size);
+  max-width: calc(100vw - var(--selection-bar-left) - max(var(--corner-button-edge), env(safe-area-inset-right)));
+  /* The last button sits as far from the end as from the top and bottom, so their curves
+     share a centre. */
+  padding: 0 calc((var(--floating-button-size) - var(--floating-action-size)) / 2) 0 1rem;
+  border-radius: calc(var(--floating-button-size) / 2);
+  background: hsl(var(--section));
+  box-shadow: var(--floating-button-shadow);
+}
+
+.selection-bar-count {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-inline: 0.25rem;
+}
+
+.selection-bar-actions {
+  display: flex;
+  /* One row, so the bar stays as tall as the corner button. A row that does not fit moves
+     into the Actions menu (SelectionBar.tsx), which measures it through this overflow. */
+  min-width: 0;
+  overflow: hidden;
+  gap: 0.5rem;
+}
+
+/* As tall as the actions beside the corner button, the smallest a button gets. */
+.selection-bar-button {
+  flex: none;
+  height: var(--floating-action-size);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.selection-bar-round {
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+/* A feed under an open post. Unlike display: none it keeps the cards' layout, so going back does
+   not lay out every loaded card again in the frame the back gesture needs. */
+.kept-under-detail {
+  content-visibility: hidden;
+}
+/* Thumbnails keep loading under the post. Out of sight their fade would never finish: the
+   browser kept each one as a pending transition until the feed showed again. */
+.kept-under-detail * {
+  transition: none !important;
+}
+@supports not (content-visibility: hidden) {
+  .kept-under-detail {
+    display: none;
+  }
+}
+
+:is(.gallery-empty, .explore-empty):has(.welcome-actions) {
+  padding: 10svh 0 6rem;
+}
+
+.welcome-actions {
+  @apply mx-auto flex max-w-sm flex-col items-center gap-3 text-center text-foreground;
+}
+
+.welcome-actions h2 {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+.welcome-actions p {
+  @apply mb-2 text-muted-foreground;
+}
+
+.welcome-actions > .btn {
+  @apply w-full max-w-56;
+}
+
+.welcome-actions > svg {
+  color: hsl(var(--primary));
+}
+
+body:has(.setup-tip:not(.extra-tip)) .extra-tip {
+  display: none;
+}
+
+.setup-tip {
+  margin-top: 1rem;
+}
+
+.setup-tip strong {
+  @apply flex items-center gap-2;
+}
+
+.setup-tip strong svg {
+  color: hsl(var(--primary));
+}
+
+.welcome {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: safe center;
+  gap: 1.125rem;
+  --page-inset: 2.25rem;
+  --panel-inset: 1.75rem;
+  max-width: calc(var(--palette-width) + 2 * (var(--page-inset) + var(--panel-inset)));
+  margin: auto;
+  min-height: 100dvh;
+  padding-inline: var(--page-inset);
+  padding-top: calc(var(--page-inset) + max(env(safe-area-inset-top, 0px), env(titlebar-area-height, 0px)));
+  padding-bottom: max(var(--page-inset), env(safe-area-inset-bottom));
+}
+
+.welcome header, .welcome-colours { grid-column: 1 / -1; }
+.welcome header { margin-bottom: 0.75rem; -webkit-app-region: drag; }
+.welcome img { margin-bottom: 0.875rem; }
+.welcome .page-title, .welcome-panel h2 {
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+.welcome .page-title {
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.welcome .page-title span, .welcome-panel h2 svg, .welcome-panel [role="alert"] {
+  color: hsl(var(--accent-link));
+}
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--panel-inset, 1.75rem);
+  border-radius: 1.75rem;
+  background: hsl(var(--section));
+}
+.welcome-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.welcome-panel h2 svg { width: 1.125rem; flex: none; }
+.welcome-panel p, .welcome header p {
+  margin-top: 0.5rem;
+  color: hsl(var(--muted-foreground));
+}
+.welcome-colours .appearance-mode { max-width: 24rem; }
+.welcome-colours .appearance-group { padding: 0; margin: 1rem 0 0; }
+.welcome-colours .appearance-group-title { @apply sr-only; }
+.welcome-buttons {
+  margin-top: auto;
+  padding-top: 1.375rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.welcome-buttons .btn { min-height: 2.5rem; }
+@media (max-width: 52rem) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    --page-inset: 1.25rem;
+    max-width: 40rem;
+  }
+  .welcome img { width: 3.125rem; }
+  .welcome header { margin-bottom: 0; }
+  .welcome-panel { padding: 1.125rem; }
+  .welcome-panel h2 { font-size: 1.25rem; }
+  .welcome-panel p { font-size: 0.9375rem; }
+  .welcome-buttons .btn, .welcome-colours .appearance-mode .btn {
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .welcome-buttons { padding-top: 0.875rem; }
+}
