@@ -9,8 +9,7 @@ const ASK_CORE_MS = 60 * 60 * 1000;
 /** Often enough for the progress bar to move steadily. */
 const INSTALL_POLL_MS = 500;
 
-/** "2.12.0" for the release tag "v2.12.0". */
-export const versionName = (tag: string): string => tag.replace(/^v/, '');
+export { versionName } from '../features/app-update/versionName';
 
 export function useAppUpdate() {
   return useQuery({

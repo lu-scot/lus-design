@@ -51,6 +51,34 @@ See src/api.ts for the typed action contract derived from upstream and stories/V
 
 Browser navigation, clipboard, local settings and media playback still use browser APIs. No native lock or background reporting starts automatically. Provide setLockAction from lus-design/helpers/features/app-lock/appLock for supported native hosts. CodePad handles visual input only. Authentication belongs to the host. Supply optional queueReads only when the host manages read history.
 
+## Lock and update prompts with host state
+
+The owner keeps native actions and persisted choices in the consuming app.
+Search the gallery for `Controlled` to see these imports alongside the standard examples.
+The controlled components take snapshots and callbacks through props. Their
+imports neither create a store nor start queries. The original component
+paths still connect to the library defaults for standalone views and the
+interactive gallery.
+
+Import each component from its own file under
+`lus-design/features/app-lock/` or `lus-design/features/app-update/`.
+
+- Pass `ControlledAppLockScreen` the host's `locked`, `android`, `checking`,
+  `readLocks`, `onUnlocked` and `controls`. Use the same host state for
+  `ControlledAppLockSetting`. Its `LockSettings` type extends the
+  `UnlockControls` used by `ControlledUnlockForm` with the delay in
+  milliseconds and actions to change the locks. Supply the biometric label
+  as `name`, or null when unavailable. The host validates native replies,
+  enforces digit limits and owns cooldowns and launch protection.
+  Use the shared `CodeSheet` for every overlay so only the top keypad
+  accepts input.
+- Pass `ControlledUpdateCard` the host's `place`, `closedVersion`, `close`
+  and update controls. Pass `ControlledUpdateDialog` the same controls
+  plus `notesOpen`. The `UpdateControls` type in `ControlledUpdateStatus`
+  contains the current release, install progress, `setNotesOpen` and
+  the start and restart mutations. Keep polling and the dismissed version
+  in the host so page and menu follow the same release.
+
 ## Verify changes
 
 Test the smallest component and its surrounding flow. Compare mobile and desktop at the same mode, accent, font and data. Include keyboard, touch, loading, empty and error states. Keep sample data synthetic. Never include a real profile, tokens, private media or a production transport in stories.

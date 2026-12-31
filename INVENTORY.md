@@ -1,6 +1,6 @@
 # React modules
 
-GoonCave 4830c132 · 111 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
+GoonCave 4830c132 · 117 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
 
 Import from `lus-design/<path without .tsx>`. App is the default export. Internal components live with their parent.
 
@@ -26,7 +26,13 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [features/app-lock/AppLockScreen.tsx](src/features/app-lock/AppLockScreen.tsx) | `AppLockScreen` |
 | [features/app-lock/AppLockSetting.tsx](src/features/app-lock/AppLockSetting.tsx) | `AppLockSetting` |
 | [features/app-lock/CodeSheet.tsx](src/features/app-lock/CodeSheet.tsx) | `CodeSheet`, `CodePad` |
+| [features/app-lock/ControlledAppLockScreen.tsx](src/features/app-lock/ControlledAppLockScreen.tsx) | `ControlledAppLockScreen` |
+| [features/app-lock/ControlledAppLockSetting.tsx](src/features/app-lock/ControlledAppLockSetting.tsx) | `ControlledAppLockSetting` |
+| [features/app-lock/ControlledUnlockForm.tsx](src/features/app-lock/ControlledUnlockForm.tsx) | `ControlledUnlockForm` |
 | [features/app-lock/UnlockForm.tsx](src/features/app-lock/UnlockForm.tsx) | `UnlockForm` |
+| [features/app-update/ControlledUpdateCard.tsx](src/features/app-update/ControlledUpdateCard.tsx) | `ControlledUpdateCard` |
+| [features/app-update/ControlledUpdateDialog.tsx](src/features/app-update/ControlledUpdateDialog.tsx) | `ControlledUpdateDialog` |
+| [features/app-update/ControlledUpdateStatus.tsx](src/features/app-update/ControlledUpdateStatus.tsx) | `ControlledUpdateStatus` |
 | [features/app-update/ReleaseNotes.tsx](src/features/app-update/ReleaseNotes.tsx) | `ReleaseNotes` |
 | [features/app-update/UpdateCard.tsx](src/features/app-update/UpdateCard.tsx) | `UpdateCard` |
 | [features/app-update/UpdateDialog.tsx](src/features/app-update/UpdateDialog.tsx) | `UpdateDialog` |
