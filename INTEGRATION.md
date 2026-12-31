@@ -103,6 +103,10 @@ in the host. The gallery examples still use the connected `AppMenu` and
   Render `<ControlledVirtualGalleryMasonry {...props} layout={layout} />` with
   the same layout so the anchor and tiles share one virtualizer.
 
+The app shell wraps routed content in a single `main` landmark. Hosts
+composing their own shell should keep the menu beside that landmark
+and render the open file and its deferred comments inside it.
+
 ## Verify changes
 
 Test the smallest component and its surrounding flow. Compare mobile and desktop at the same mode, accent, font and data. Include keyboard, touch, loading, empty and error states. Keep sample data synthetic. Never include a real profile, tokens, private media or a production transport in stories.

@@ -300,9 +300,9 @@ function DeviceAppShell({ authUser }: { authUser: DeviceProfile }) {
         />
         <UpdateDialog />
         <div className="search-lens-slot" />
-        <div className="container page-shell">
+        <main className="container page-shell">
           <Outlet />
-        </div>
+        </main>
         {draggingFiles ? (
           <div className="file-drop-overlay" aria-hidden="true">
             <p>Drop to add to your library</p>

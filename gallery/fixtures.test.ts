@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
-import { expect, it } from 'vitest';
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { View } from '../stories/sample';
+import { expect, it, vi } from 'vitest';
 import { actionsFor } from './fixtures';
 import { needsDuplicateRescan } from '../src/features/library/galleryDuplicateStacks';
 it('opens a file from the gallery fixture without triggering a duplicate scan', async () => {
@@ -17,4 +20,32 @@ it('keeps preferences local to each preview', async () => {
   await left.updateExtraSettings!({ starsEnabled: false });
   expect((await left.getExtraSettings!()).starsEnabled).toBe(false);
   expect((await right.getExtraSettings!()).starsEnabled).toBe(true);
+});
+
+it('keeps file details and their comments in the main landmark', async () => {
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(private callback: (entries: { isIntersecting: boolean; target: Element }[]) => void) {}
+    observe(target: Element) { this.callback([{ isIntersecting: true, target }]); }
+    disconnect() {}
+    unobserve() {}
+  });
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  try {
+    root.render(createElement(View, {
+      path: '/app/gallery?fileId=file-1',
+      actions: actionsFor('FileDetailPanel')
+    }));
+    const comments = await vi.waitFor(() => {
+      const section = host.querySelector('[data-test-id="explore-comments"]');
+      expect(section).not.toBeNull();
+      return section;
+    });
+    expect(host.querySelectorAll('main')).toHaveLength(1);
+    expect(comments?.closest('main')).toBe(host.querySelector('main'));
+  } finally {
+    root.unmount();
+    vi.unstubAllGlobals();
+    host.remove();
+  }
 });
