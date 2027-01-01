@@ -38,6 +38,63 @@ jobs:
           npx tsc --strict --skipLibCheck --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target esnext checks/compat.ts src/vite-env.d.ts
       - run: bash checks/package.sh
       - run: npm run catalog
+  consumer:
+    name: consumer (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: gooncave
+            types: typecheck
+          - app: one-dl
+            types: typecheck
+          - app: lus-desk
+            types: check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: design
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify Markdown-only pull requests
+        id: changes
+        working-directory: design
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && git diff --quiet "$BASE_SHA" HEAD -- . ':(exclude)*.md'; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.changes.outputs.docs != 'true'
+        with:
+          repository: lu-scot/${{ matrix.app }}
+          ref: main
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.docs != 'true'
+        with:
+          node-version: 24
+      - name: Test the packed candidate in the application
+        if: steps.changes.outputs.docs != 'true'
+        env:
+          TYPE_CHECK: ${{ matrix.types }}
+        run: |
+          git -C app log -1 --format='Consumer revision %H'
+          cd design
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          archive="$PWD/$(jq -er '.[0].filename' "$RUNNER_TEMP/pack.json")"
+          integrity=$(jq -er '.[0].integrity' "$RUNNER_TEMP/pack.json")
+          cd ../app/frontend
+          jq -e '(.dependencies["lus-design"] // .devDependencies["lus-design"]) != null' package.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund "$archive"
+          jq -e --arg hash "$integrity" '.packages["node_modules/lus-design"].integrity == $hash' package-lock.json
+          npm ci
+          npm run "$TYPE_CHECK"
+          npm test
+          npm run build
   browser:
     strategy:
       fail-fast: false

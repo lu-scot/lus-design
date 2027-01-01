@@ -1,6 +1,6 @@
 # Lu's Design integration guide
 
-[Gallery](#local-component-gallery) · [Installation](#install-from-github) · [React](#react) · [Svelte](#svelte) · [Checks](#verify-changes) · [Component inventory](INVENTORY.md)
+[Gallery](#local-component-gallery) · [Installation](#install-from-github) · [React](#react) · [Svelte](#svelte) · [Checks](#verify-changes) · [Register an app](#register-an-app) · [Component inventory](INVENTORY.md)
 
 ## Local component gallery
 
@@ -27,7 +27,7 @@ In a Vite project with React 19.3 or Svelte 5.61.1 or later in the 5.x series, r
 npm install git+https://github.com/lu-scot/lus-design.git
 ```
 
-Commit the lockfile to pin the exact revision. Check visual and functional parity before updating it. The owner selected 1.0.0 as the first stable integration baseline.
+Every new app must [register its own required check](#register-an-app) in Lu’s Design as part of adoption. Commit the lockfile to pin the exact revision. Check visual and functional parity before updating it. The owner selected 1.0.0 as the first stable integration baseline.
 
 ### React
 
@@ -186,6 +186,8 @@ groups the support, privacy and credit links in a named navigation landmark.
 ## Verify changes
 
 ```sh
+npm audit --audit-level=high
+npm run lint
 npm test
 npm run check:svelte
 npm run build
@@ -201,17 +203,46 @@ Agent choice pending confirmation. The gallery groups related components by scen
 
 ## Pull request checks
 
-Every pull request to main builds the library and Storybook, checks tracked CSS, lints the code, audits dependencies at high severity and above, runs Vitest and checks changed executable lines. The package job compares shipped files, exports and runtime TypeScript signatures with the base commit. It also builds clean Vite consumers from the tarball and checks every Svelte entry for React imports. Real app tests belong in the consuming repository once it imports a pinned revision.
+The [Design workflow](.github/workflows/design.yml) runs on pull requests to `main` and manual dispatches. Branch protection requires the PR to be up to date and all required checks to pass.
 
-Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixels in light and dark modes. The browser job also exercises keyboard, touch, dialog dismissal and selection, text input and accessibility. The button example must pass axe. Every gallery entry is checked for newly introduced axe findings relative to the base. Review screenshot differences in failed job artifacts. Only the repository owner can accept an intentional change by posting `/approve-visual <full-head-sha>` on the PR and rerunning the affected jobs. This regenerates comparison images for that run only. A new commit needs a new approval.
+### Package
 
-Initial budgets (scelta dell'agente, da confermare) allow 10% packed size growth and 50% median gallery navigation time growth against the base on the same runner. The timing budget allows for shared runner variability. These are regression indicators, not absolute performance targets.
+The package job builds the library and Storybook, checks the generated CSS and inventory against Git, runs lint and Svelte diagnostics, and fails on high or critical npm advisories. Vitest measures TypeScript, TSX and Svelte code. The [coverage policy](checks/policy.js) rejects changed lines with an uncovered statement, function or branch in the report.
 
-Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or update a consumer dependency.
+[Compatibility checks](checks/compare.js) compare shipped files, exports and runtime TypeScript signatures with the base commit. [Package tests](checks/package.sh) build clean Vite consumers with compiled CSS, Tailwind source CSS and Svelte. They check every published Svelte entry for React imports.
+
+### Application compatibility
+
+Each registered app runs in a separate job. The current checks cover [GoonCave](https://github.com/lu-scot/gooncave), [OneDL](https://github.com/lu-scot/one-dl) and [Lu’s Desk](https://github.com/lu-scot/lus-desk). A failure in one job leaves the others running.
+
+Each job logs the app’s current `main` commit as `Consumer revision`. It packs the library revision under test, verifies that the frontend declares Lu’s Design, then updates only the disposable checkout. The job compares the tarball integrity with the new lockfile entry before running `npm ci`, type checking, the frontend test suite and the production build. Application repositories retain their own CI, backend tests, image builds and pinned versions.
+
+Markdown-only PRs report the consumer checks without installing the apps. For a full run, select **Actions → Design → Run workflow**. Each rerun fetches the latest app commits. If a check fails, compare the logged revision with the prior run and test the same app commit with its original lockfile to distinguish a baseline failure from a library regression. Fix the regression and rerun the checks before merging.
+
+### Register an app
+
+**Every new application using Lu’s Design must have its own required CI check in this repository.** The owner requires this as part of adopting the package. Registration is manual. Installing the dependency alone does not create a job.
+
+1. Pin a reviewed library revision in the app, commit its lockfile and verify the app’s own CI. The shared job expects the dependency on the app’s `main` branch.
+2. In [design.yml](.github/workflows/design.yml), add a row under `jobs.consumer.strategy.matrix.include`. Set `app` to the repository slug under `lu-scot` and `types` to the npm script for type checking. For example, OneDL uses `typecheck` and Desk uses `check`.
+3. The matrix assumes a public repository with a Node 24 project in `frontend/`, an npm lockfile, and `test` and `build` scripts. For other layouts or stacks, adapt the job to test the packed candidate with equivalent checks. For a private app, arrange isolated validation before onboarding. Keep private code and credentials out of public PR runners.
+4. Open a PR in Lu’s Design. Verify that `consumer (<slug>)` runs on the expected app commit, verifies the candidate integrity and passes all three frontend steps.
+5. In GitHub’s branch protection settings for `main`, add that exact check from GitHub Actions to the required checks before merging. Preserve the existing checks and the up-to-date requirement. Confirm the new check is listed as required. A matrix entry alone does not enforce the merge rule.
+6. If the repository or job name changes, register and verify the replacement before retiring the old required name. Otherwise GitHub can wait for a check that no longer runs.
+
+### Browser checks
+
+Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixels in light and dark modes. The browser job also exercises keyboard, touch, dialog dismissal and selection, text input and accessibility. The button example must pass axe. The comparison covers catalog tiles and checks for new axe findings relative to the base. The React / Svelte playground has separate interaction checks, including keyboard focus, reduced motion and long confirmation titles. Review screenshot differences in failed job artifacts. Only the repository owner can accept an intentional change by posting `/approve-visual <full-head-sha>` on the PR and rerunning the affected jobs. This regenerates comparison images for that run only. A new commit needs a new approval.
+
+### Regression budgets and releases
+
+The checks allow 10% packed size growth and 50% median gallery navigation time growth against the base on the same runner. The timing budget allows for shared runner variability. These are regression indicators, not absolute performance targets.
+
+Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or change the version pinned in an app repository.
 
 For local browser comparisons, build both galleries with `npx vite build --config gallery.config.ts` in their respective checkouts. Set `BASE_DIR` to the absolute base checkout path and `TIMING_FILE` to a writable temporary file. With Playwright Firefox installed, run `REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all` and then `npm run check:browser -- --update-snapshots=none` with the same WIDTH and MODE.
 
-### Concurrent prompts and code cooldowns
+## Concurrent prompts and code cooldowns
 
 The owner requested both fixes. The agent chose arrival order for overlapping
 confirmations. Each answer applies to one request. Unmounting the provider
