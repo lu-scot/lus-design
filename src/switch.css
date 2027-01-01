@@ -71,6 +71,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .form-check-input[role='switch']:where([data-slot='switch']),
   .form-check-input[role='switch']:where([data-slot='switch'])::before {
     transition: none;
   }

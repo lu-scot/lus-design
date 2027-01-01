@@ -351,6 +351,7 @@ html:has(.ls-media[open]) {
 }
 
 .ls-media-btn:focus-visible {
+  box-shadow: 0 0 0 2px #000;
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }

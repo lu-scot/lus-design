@@ -177,12 +177,14 @@
 
   /* The scheme is swapped at runtime (lib/appearanceTheme.ts), so the page
      fades to its new colours instead of cutting. */
-  html,
-  body,
-  #root {
-    transition:
-      background-color 400ms ease,
-      color 400ms ease;
+  @media (prefers-reduced-motion: no-preference) {
+    html,
+    body,
+    #root {
+      transition:
+        background-color 400ms ease,
+        color 400ms ease;
+    }
   }
 
   /* The parts the browser draws take the scheme too. */
@@ -199,7 +201,7 @@
   /* A long press on a link opens iOS's preview and Open Link / Copy Link menu. For the
      app's own pages that is the core's loopback address, which goes nowhere outside the
      app. Links to other sites keep the menu. */
-  a[href^="/"]:not([download]) {
+  html:has(.page-shell) a[href^="/"]:not([download]) {
     -webkit-touch-callout: none;
   }
 

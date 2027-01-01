@@ -194,10 +194,19 @@ test('keyboard focus indicators and dialog actions stay visible', async ({page})
   await select('SwitchList');
   await expect(stage.getByRole('listitem').first()).not.toHaveCSS('background-color', fill);
   await select('MediaDialog');
-  await stage.getByRole('button', {name:'Apri anteprima'}).click();
+  await stage.getByRole('button', {name:'Apri anteprima'}).press('Enter');
   const dialog = page.getByRole('dialog', {name:'Anteprima'});
   const close = dialog.getByRole('button', {name:'Chiudi'});
   await expect(close).toHaveCSS('opacity', '1');
+  await close.press('End');
+  await expect(close).toBeFocused();
+  await expect(close).not.toHaveCSS('outline-style', 'none');
+  await expect(close).not.toHaveCSS('box-shadow', 'none');
+  const focus = await close.evaluate(element => {
+    const {outlineColor, boxShadow} = getComputedStyle(element);
+    return {outlineColor, boxShadow};
+  });
+  expect(focus.boxShadow).not.toContain(focus.outlineColor);
   await close.click();
   await expect(dialog).toBeHidden();
   await select('Action');
@@ -209,4 +218,25 @@ test('keyboard focus indicators and dialog actions stay visible', async ({page})
     await danger.hover();
     expect((await contrast()).violations).toEqual([]);
   }
+});
+
+test('keyboard toggle respects reduced motion on switch track and handle', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(url(6100));
+  await page.getByRole('button', {name:'React / Svelte'}).click();
+  await page.getByRole('group', {name:'Componenti del framework'}).getByRole('button', {name:'Switch', exact:true}).click();
+  const toggle = page.locator('.play').getByRole('switch', {name:'Anteprime'});
+  await toggle.press('Space');
+  await expect(toggle).toHaveCSS('transition-duration', '0s');
+  expect(await toggle.evaluate(el => getComputedStyle(el, '::before').transitionDuration)).toBe('0s');
+});
+
+test('keyboard confirmation keeps the focused action visible under a long title', async ({page}) => {
+  await page.goto(url(6100)+'&example=ConfirmProvider');
+  await page.getByRole('button', {name:'Clear filter'}).press('Enter');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('heading').evaluate(el => { el.textContent = 'https://example.test/' + 'x'.repeat(3000); });
+  await expect(dialog.locator('button:focus')).toBeInViewport({ratio:1});
+  await expect(dialog).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('body')).toHaveCSS('transition-duration','0s');
 });

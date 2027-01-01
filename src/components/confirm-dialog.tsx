@@ -198,9 +198,9 @@ export function ConfirmProvider({
             if (target instanceof HTMLElement && document.activeElement === document.body) target.focus({ preventScroll: true });
           }}
           showCloseButton={false}
-          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto [overflow-wrap:anywhere]${isMenu ? ' sm:max-w-xs' : ''}`}
+          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto [overflow-wrap:anywhere]${isMenu ? ' sm:max-w-xs' : ' grid-rows-[minmax(0,1fr)_auto]'}`}
         >
-          <DialogHeader>
+          <DialogHeader className="min-h-0 overflow-y-auto">
             <DialogTitle className={visible?.copyTitle ? 'confirm-title-copy' : undefined}>
               {visible?.title}
               {visible?.copyTitle ? (
