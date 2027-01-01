@@ -1,6 +1,72 @@
-# Integration guide for coding agents
+# Lu's Design integration guide
 
-The owner chose version 1.0.0 as the first stable integration baseline. Consumers pin the public HTTPS Git commit and commit their lockfile. Verify parity before changing the pin. Changes here do not automatically update any consumer.
+[Gallery](#local-component-gallery) · [Installation](#install-from-github) · [React](#react) · [Svelte](#svelte) · [Checks](#verify-changes) · [Component inventory](INVENTORY.md)
+
+## Local component gallery
+
+Use Node 24 and npm 11. From a fresh clone run
+
+```sh
+npm ci
+npm run gallery
+```
+
+Open [the gallery](http://127.0.0.1:6010). Choose **React / Svelte** and try the same button, input, select or switch in both frameworks. Search for `SwitchList` to explore a React settings list or `ReorderList` to try the Svelte editor.
+
+For the React views, run `npm run storybook` and open [Storybook](http://localhost:6006). Explore interactive examples under **Controls**. The stories under **Views** use sample data and in-memory navigation. Type “se” in Search, open the magnifying glass in Filters or change the theme in Appearance.
+
+After changing styles, run `npm run build` and restart the gallery to load the updated stylesheet.
+
+Search includes the parts of composite components. Click a tile heading to open its playground. Test the live preview, switch widths and select a part to inspect its import and an example when available. Examples taken from the source can refer to values and callbacks supplied by their parent. The preview does not install updates, sign in or sync data. Use synthetic data only. Media and connections are limited to local resources.
+
+## Install from GitHub
+
+In a Vite project with React 19.3 or Svelte 5.61.1 or later in the 5.x series, run
+
+```sh
+npm install git+https://github.com/lu-scot/lus-design.git
+```
+
+Commit the lockfile to pin the exact revision. Check visual and functional parity before updating it. The owner selected 1.0.0 as the first stable integration baseline.
+
+### React
+
+For TypeScript use React types matching the project and bundler module resolution. The package ships TSX source and compiled global CSS including Bricolage Grotesque. It targets client-side React. Load the stylesheet once, after any application reset. It styles the entire page, including native elements.
+
+```tsx
+import { Button, applyAppearance, useAppearanceStore } from 'lus-design';
+import 'lus-design/styles.css';
+
+applyAppearance();
+const unsubscribe = useAppearanceStore.subscribe(applyAppearance);
+
+export function ThemeButton() {
+  const setMode = useAppearanceStore(s => s.setMode);
+  return <Button onClick={() => setMode('dark')}>Dark mode</Button>;
+}
+```
+
+Call `unsubscribe()` when tearing down the host. For a single component use `import { Button } from 'lus-design/components/ui/button'`. The theme follows the system by default. Explicit choices use browser local storage.
+
+### Svelte
+
+Use the Svelte Vite plugin. Import the styles once in your app entry and import individual components where you need them.
+
+```svelte
+<script>
+  import 'lus-design/tokens.css';
+  import 'lus-design/svelte.css';
+  import Button from 'lus-design/svelte/Button';
+
+  let saved = $state(false);
+</script>
+
+<div data-lu-svelte>
+  <Button onclick={() => saved = true}>{saved ? 'Saved' : 'Save'}</Button>
+</div>
+```
+
+The Svelte components follow the system theme. Load `lus-design/svelte-editor.css` with the editor if you use its editing controls.
 
 ## Find an existing component
 
@@ -119,13 +185,17 @@ groups the support, privacy and credit links in a named navigation landmark.
 
 ## Verify changes
 
+```sh
+npm test
+npm run check:svelte
+npm run build
+npm run catalog
+node inventory.mjs
+```
+
+The build checks TypeScript and generates the shipped `dist/styles.css`. Commit regenerated CSS and inventory alongside source changes.
+
 Test the smallest component and its surrounding flow. Compare mobile and desktop at the same mode, accent, font and data. Include keyboard, touch, loading, empty and error states. Keep sample data synthetic. Never include a real profile, tokens, private media or a production transport in stories.
-
-## Local component gallery
-
-Start `npm run gallery` after `npm ci` and open http://127.0.0.1:6010. Restart the command after edits. The page uses the packaged stylesheet. Run `npm run build` first when changing styles.
-
-The owner chose a category grid with a playground. Search includes the parts of composite components. Click a tile heading to open its playground. Test the live preview, switch widths and select a part to inspect its import and an example when available. Examples taken from the source can refer to values and callbacks supplied by their parent. The preview does not install updates, sign in or sync data. Use synthetic data only. Media and connections are limited to local resources.
 
 Agent choice pending confirmation. The gallery groups related components by scenario and loads complex views in separate frames to isolate the router and action registry. Preview data comes from stories/sample.tsx and gallery/fixtures.ts. The catalog reads INVENTORY.md. After adding exports run `node inventory.mjs`, add their scenarios to gallery/catalog.ts and run `npm test`. The catalog test checks discoverability. Check actual rendering separately.
 
@@ -156,3 +226,7 @@ requests when starting them. Reset after a successful biometric unlock or
 code change if the host clears the delay. A late reply cannot replace a
 newer result. Reopening the form uses the time left. The host
 still decides whether a code is accepted. No extra native call is needed.
+
+## Attribution
+
+The original React components came from [GoonCave](https://github.com/lu-scot/gooncave/tree/4830c1321cae5f8276b906852e88dbdc5e3492b8/frontend/src). The source retains the upstream [GPL license](LICENSE). See [site logo credits](public/site-logos/README.md) for individual marks. The bundled typeface is Bricolage Grotesque, distributed under the [SIL Open Font License](FONT-LICENSE).
