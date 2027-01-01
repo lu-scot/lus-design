@@ -1,7 +1,10 @@
+import { activeSheet } from './dialog';
+
 /** A cancelled event tells Android the page already handled Back. */
 export function installAndroidBack() {
   const back = (event: Event) => {
-    const dialog = Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]'))
+    const sheet = activeSheet();
+    const dialog = Array.from((sheet ?? document).querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]'))
       .find(element => !element.closest('[inert]'));
     if (dialog) {
       event.preventDefault();
@@ -10,6 +13,11 @@ export function installAndroidBack() {
       else if (!dialog.classList.contains('app-lock')) {
         dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       }
+      return;
+    }
+    if (sheet) {
+      event.preventDefault();
+      if (sheet.dispatchEvent(new Event('cancel', { cancelable: true }))) sheet.close();
       return;
     }
     const link = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-android-back]'))

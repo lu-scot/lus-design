@@ -6,7 +6,7 @@ The owner chose version 1.0.0 as the first stable integration baseline. Consumer
 
 Search INVENTORY.md for the component or its parent before creating a control. The original frontend/src path maps directly to src. For instance, import PanelChoice from `lus-design/features/shell/SearchPanel`. Nested private parts stay in their parent. Shared controls and theme helpers also have named exports from `lus-design`. Use `lus-design/helpers/lib/haptics` for a TypeScript helper. Keep event handlers and labels in the host.
 
-Use the light, dark and system modes and the accent identifiers in src/lib/accents.ts. Keep the token definitions in src/index.css and the component selectors in src/app.css. Shared CSS includes animations, breakpoint rules, safe areas and reduced motion. Install listenForPresses once for standalone legacy .btn controls and call its returned cleanup on teardown. AppShell already installs it.
+Use the light, dark and system modes and the accent identifiers in src/lib/accents.ts. Keep shared palette values in src/palette.css. React maps these in src/index.css and the lightweight theme maps them in src/tokens.css and src/light.css. Shared CSS includes animations, breakpoint rules, safe areas and reduced motion. Install listenForPresses once for standalone legacy .btn controls and call its returned cleanup on teardown. AppShell already installs it.
 
 ## Host CSS and theme
 
@@ -21,6 +21,15 @@ The owner chose one stylesheet pipeline per consumer. Load `lus-design/styles.cs
 The base entry provides Bricolage Grotesque, tokens, global defaults and Tailwind utilities from the library. Add the components entry for custom controls such as Switch and application layouts. The last line adds utilities found only in the host. Remove separate font, Tailwind and precompiled imports when using this pipeline.
 
 If the host owns appearance preferences, import `applyTheme` from `lus-design/helpers/lib/theme`. Call `applyTheme({ accent, dark })` before first paint and when the host changes either value. Resolve system mode in the host. This entry does not initialize a second preference store or subscribe to system settings. Standalone previews keep `applyAppearance()` and the built-in store.
+
+## Components across frameworks
+
+The owner chose to maintain reusable controls here. Keep service calls, application state, routing and localized labels in the consumer. Search the gallery or open **React / Svelte** to compare controls. The gallery isolates Svelte styles in a separate document. The URL fragment keeps the selected framework and component across reloads and history navigation. The two frameworks have independent component APIs.
+
+- React forms live in `lus-design/components/forms/Controls`. Use `SwitchList` with a controlled set of IDs and `SegmentedRadio` with a unique group name. Set `Sheet`'s `aria-labelledby` to its title ID. Unmount on dismissal or after the exit animation. With reduced motion, unmount directly. The host opens and closes `MediaDialog` through the native dialog ref.
+- For a destructive question use `ConfirmProvider` with `role="alertdialog"`. Pass `shortcuts={null}` when the host does not use application shortcuts. Existing callers retain the default bindings. On browsers with CloseWatcher, system Back dismisses the active question. History navigation cancels pending requests. Native sheets host nested confirmations so that the question stays reachable. Dismissing a confirmation returns focus to its opener when focus has not moved elsewhere.
+- Svelte 5 consumers import each component from `lus-design/svelte/<Name>`. Set `data-lu-svelte` on the host container to scope shared styles. Import `lus-design/tokens.css` before `lus-design/svelte.css`. Load `lus-design/svelte-editor.css` with the editor. The Svelte entry points compile without the React runtime. The host supplies the page reset, font and layout. `Search` accepts a trigger label for touch devices. `ReorderList` accepts initial selection and order, then reports changes to the host. `Input` supports string values. Use `Sheet` for responsive anchored panels.
+- For a system theme with the default orange accent, React hosts can import `lus-design/tokens.css` after the component styles. Use `--destructive-text` on dark surfaces and `--destructive` behind white action labels. Keep the existing appearance pipeline for hosts that manage custom accents.
 
 ## Supply data
 
@@ -122,7 +131,7 @@ Agent choice pending confirmation. The gallery groups related components by scen
 
 ## Pull request checks
 
-Every pull request to main builds the library and Storybook, checks tracked CSS, lints the code, audits dependencies at high severity and above, runs Vitest and checks changed executable lines. The package job compares shipped files, exports and runtime TypeScript signatures with the base commit. It also builds a clean Vite consumer from the tarball. Real app tests belong in the consuming repository once it imports a pinned revision.
+Every pull request to main builds the library and Storybook, checks tracked CSS, lints the code, audits dependencies at high severity and above, runs Vitest and checks changed executable lines. The package job compares shipped files, exports and runtime TypeScript signatures with the base commit. It also builds clean Vite consumers from the tarball and checks every Svelte entry for React imports. Real app tests belong in the consuming repository once it imports a pinned revision.
 
 Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixels in light and dark modes. The browser job also exercises keyboard, touch, dialog dismissal and selection, text input and accessibility. The button example must pass axe. Every gallery entry is checked for newly introduced axe findings relative to the base. Review screenshot differences in failed job artifacts. Only the repository owner can accept an intentional change by posting `/approve-visual <full-head-sha>` on the PR and rerunning the affected jobs. This regenerates comparison images for that run only. A new commit needs a new approval.
 

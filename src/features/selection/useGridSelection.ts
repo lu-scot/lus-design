@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { openDialogs } from '../../lib/dialog';
 import { haptic } from '../../lib/haptics';
 
 /** How long a finger rests on a tile before it starts selecting. */
@@ -45,7 +46,7 @@ export function useGridSelection() {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
       // Escape in a dialog asked by an action closes only that dialog.
-      if (event.key === 'Escape' && !document.querySelector('[role="dialog"], [role="alertdialog"]')) exit();
+      if (event.key === 'Escape' && !document.querySelector(openDialogs)) exit();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

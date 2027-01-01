@@ -1,6 +1,6 @@
 # React modules
 
-GoonCave 4830c132 · 119 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
+GoonCave 4830c132 · 120 modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.
 
 Import from `lus-design/<path without .tsx>`. App is the default export. Internal components live with their parent.
 
@@ -14,6 +14,7 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [components/ThumbnailMotion.tsx](src/components/ThumbnailMotion.tsx) | `ThumbnailMotion`, `MAX_PLAYING_TILES`, `MAX_PREVIEW_DOWNLOADS` |
 | [components/WavyProgress.tsx](src/components/WavyProgress.tsx) | `WavyProgress` |
 | [components/confirm-dialog.tsx](src/components/confirm-dialog.tsx) | `ConfirmProvider`, `useDialogOpen`, `useChoose`, `useConfirm` |
+| [components/forms/Controls.tsx](src/components/forms/Controls.tsx) | `Action`, `ActionLink`, `Field`, `TextArea`, `SegmentedRadio`, `ProgressBar`, `SurfaceList`, `SettingsGroup`, `SwitchList`, `Sheet`, `MediaDialog` |
 | [components/icons/AubergineIcon.tsx](src/components/icons/AubergineIcon.tsx) | `AubergineIcon` |
 | [components/icons/EyeToggleIcon.tsx](src/components/icons/EyeToggleIcon.tsx) | `EyeToggleIcon` |
 | [components/ui/button.tsx](src/components/ui/button.tsx) | `Button`, `buttonVariants` |
@@ -125,3 +126,27 @@ Import from `lus-design/<path without .tsx>`. App is the default export. Interna
 | [features/shell/SetupTip.tsx](src/features/shell/SetupTip.tsx) | `noteFileImport`, `SetupTip`, `ExtraTip`, `FileSourcesTip`, `BackupTip` |
 | [features/shell/Welcome.tsx](src/features/shell/Welcome.tsx) | `Welcome` |
 | [router.tsx](src/router.tsx) | `router`, `AppRouter` |
+
+## Svelte 5 modules
+
+Import the default export from `lus-design/svelte/Name`. See [integration](INTEGRATION.md) for styles.
+
+- [Button](src/svelte/Button.svelte)
+- [Card](src/svelte/Card.svelte)
+- [Chart](src/svelte/Chart.svelte)
+- [Clock](src/svelte/Clock.svelte)
+- [Figures](src/svelte/Figures.svelte)
+- [Group](src/svelte/Group.svelte)
+- [Icon](src/svelte/Icon.svelte)
+- [Input](src/svelte/Input.svelte)
+- [Logo](src/svelte/Logo.svelte)
+- [Notice](src/svelte/Notice.svelte)
+- [PageBar](src/svelte/PageBar.svelte)
+- [ReorderList](src/svelte/ReorderList.svelte)
+- [Search](src/svelte/Search.svelte)
+- [Segments](src/svelte/Segments.svelte)
+- [Select](src/svelte/Select.svelte)
+- [Sheet](src/svelte/Sheet.svelte)
+- [Status](src/svelte/Status.svelte)
+- [Switch](src/svelte/Switch.svelte)
+- [Toast](src/svelte/Toast.svelte)

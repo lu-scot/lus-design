@@ -1,3 +1,4 @@
+import { activeSheet } from '../lib/dialog';
 import { Copy } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
@@ -48,6 +49,7 @@ type ChooseFn = <T extends string>(
 ) => Promise<T | null>;
 
 interface PendingChoice {
+  sheet?: HTMLDialogElement;
   title: string;
   message: string;
   details?: string;
@@ -75,28 +77,45 @@ const DialogOpenContext = React.createContext(false);
  * has to look like the rest of the app.
  */
 export function ConfirmProvider({
-  children, shortcuts = DEFAULT_SHORTCUTS
+  children, shortcuts = DEFAULT_SHORTCUTS, role = 'dialog'
 }: {
-  shortcuts?: ShortcutBindings;
+  shortcuts?: ShortcutBindings | null;
+  role?: 'dialog' | 'alertdialog';
   children: React.ReactNode;
 }): React.ReactElement {
   const [pending, setPending] = React.useState<PendingChoice | null>(null);
+  // Radix keeps the content mounted until the exit animation finishes.
+  const [closing, setClosing] = React.useState<PendingChoice | null>(null);
+  const visible = pending ?? closing;
   const queue = React.useRef<PendingChoice[]>([]);
+  // Programmatic dialogs have no Radix trigger to receive focus after dismissal.
+  const opener = React.useRef<Element | null>(null);
   React.useEffect(() => {
     const requests = queue.current;
-    return () => {
+    const cancelAll = () => {
       setPending(null);
       for (const request of requests.splice(0)) request.resolve(null);
+    };
+    const onNavigate = () => {
+      if (!requests.length) return;
+      setClosing(requests[0]);
+      cancelAll();
+    };
+    window.addEventListener('popstate', onNavigate);
+    return () => {
+      window.removeEventListener('popstate', onNavigate);
+      cancelAll();
     };
   }, []);
   // Three actions or more read as a menu: one per row, top to bottom, with
   // Cancel last and quiet. Fewer are a question, answered side by side.
-  const isMenu = pending !== null && pending.actions.length >= 3;
+  const isMenu = visible !== null && visible.actions.length >= 3;
 
   const choose = React.useCallback<ChooseFn>(
     (message, options) =>
       new Promise((resolve) => {
         const request: PendingChoice = {
+          sheet: activeSheet(),
           message,
           details: options.details,
           title: options.title ?? 'Are you sure?',
@@ -114,6 +133,7 @@ export function ConfirmProvider({
     if (queue.current[0] !== pending) return;
     queue.current.shift();
     pending.resolve(answer);
+    setClosing(queue.current.length ? null : pending);
     setPending(queue.current[0] ?? null);
   };
 
@@ -125,7 +145,7 @@ export function ConfirmProvider({
     if (!pending) return;
     const handler = (event: KeyboardEvent) => {
       if (!isBindableEvent(event)) return;
-      const action = actionForKey(shortcuts, 'dialog', event.key);
+      const action = shortcuts && actionForKey(shortcuts, 'dialog', event.key);
       if (event.repeat && (action || ['Enter', 'Escape', ' '].includes(event.key))) {
         event.preventDefault();
         event.stopPropagation();
@@ -142,8 +162,17 @@ export function ConfirmProvider({
         settle(null);
       }
     };
+    // Handle a platform Back request before it navigates away from the caller.
+    const { CloseWatcher } = window as Window & {
+      CloseWatcher?: new () => EventTarget & { destroy(): void };
+    };
+    const watcher = typeof CloseWatcher === 'function' ? new CloseWatcher() : null;
+    watcher?.addEventListener('close', () => settle(null));
     window.addEventListener('keydown', handler, true);
-    return () => window.removeEventListener('keydown', handler, true);
+    return () => {
+      watcher?.destroy();
+      window.removeEventListener('keydown', handler, true);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, shortcuts]);
 
@@ -159,30 +188,39 @@ export function ConfirmProvider({
         }}
       >
         <DialogContent
+          container={visible?.sheet}
+          role={role}
+          onOpenAutoFocus={() => { opener.current = document.activeElement; }}
+          onCloseAutoFocus={() => {
+            setClosing(null);
+            const target = opener.current;
+            opener.current = null;
+            if (target instanceof HTMLElement && document.activeElement === document.body) target.focus({ preventScroll: true });
+          }}
           showCloseButton={false}
-          className={isMenu ? 'sm:max-w-xs' : undefined}
+          className={`max-h-[calc(100dvh-2rem)] overflow-y-auto [overflow-wrap:anywhere]${isMenu ? ' sm:max-w-xs' : ' grid-rows-[minmax(0,1fr)_auto]'}`}
         >
-          <DialogHeader>
-            <DialogTitle className={pending?.copyTitle ? 'confirm-title-copy' : undefined}>
-              {pending?.title}
-              {pending?.copyTitle ? (
+          <DialogHeader className="min-h-0 overflow-y-auto">
+            <DialogTitle className={visible?.copyTitle ? 'confirm-title-copy' : undefined}>
+              {visible?.title}
+              {visible?.copyTitle ? (
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Copy ${pending.title}`}
+                  aria-label={`Copy ${visible.title}`}
                   title="Copy"
-                  onClick={() => void copyText(pending.title)}
+                  onClick={() => void copyText(visible.title)}
                 >
                   <Copy aria-hidden="true" />
                 </Button>
               ) : null}
             </DialogTitle>
-            {pending?.message ? (
-              <DialogDescription>{pending.message}</DialogDescription>
+            {visible?.message ? (
+              <DialogDescription>{visible.message}</DialogDescription>
             ) : null}
-            {pending?.details ? (
+            {visible?.details ? (
               <div className="rounded-md bg-secondary px-3 py-2 text-sm font-semibold text-foreground">
-                {pending.details}
+                {visible.details}
               </div>
             ) : null}
           </DialogHeader>
@@ -190,10 +228,10 @@ export function ConfirmProvider({
             className={
               isMenu
                 ? 'confirm-menu flex min-w-0 flex-col'
-                : 'flex flex-col gap-2 sm:flex-row-reverse sm:justify-start'
+                : 'flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:justify-start'
             }
           >
-            {pending?.actions.map((action, index) => (
+            {visible?.actions.map((action, index) => (
               <Button
                 key={action.value}
                 variant={action.variant ?? 'default'}
@@ -207,7 +245,7 @@ export function ConfirmProvider({
                 onClick={() => settle(action.value)}
                 title={
                   index === 0
-                    ? withShortcutHint(action.label, shortcuts.dialogConfirm)
+                    ? withShortcutHint(action.label, shortcuts?.dialogConfirm)
                     : action.label
                 }
               >
@@ -226,11 +264,11 @@ export function ConfirmProvider({
               }
               onClick={() => settle(null)}
               title={withShortcutHint(
-                pending?.cancelLabel ?? 'Cancel',
-                shortcuts.dialogCancel
+                visible?.cancelLabel ?? 'Cancel',
+                shortcuts?.dialogCancel
               )}
             >
-              {pending?.cancelLabel}
+              {visible?.cancelLabel}
             </Button>
           </div>
         </DialogContent>

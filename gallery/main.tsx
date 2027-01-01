@@ -34,8 +34,9 @@ import {
 } from '../src';
 import '../dist/styles.css';
 import './style.css';
-import { categories, playgroundEntry, filterEntries, type Entry, type Group } from './catalog';
+import { categories, formNames, svelteNames, playgroundEntry, filterEntries, type Entry, type Group } from './catalog';
 import { Control, initial, variants } from './controls';
+import { Frameworks, frameworkPath } from './Frameworks';
 import examples from 'virtual:examples';
 
 const icons = [SlidersHorizontal, Layers, PanelsTopLeft, Images, Compass, Monitor];
@@ -324,9 +325,12 @@ function Playground({ entry, close, query }: { entry: Entry; close: () => void; 
 function Gallery() {
   const [group, change] = useState<Group>('Controlli');
   const [search, find] = useState('');
+  const term = search.trim().toLowerCase();
+  const matches = term ? [...new Set([...formNames, ...svelteNames])].filter(name => name.toLowerCase().includes(term)) : [];
   const [selected, show] = useState(() => location.hash.slice(1));
   const selectedEntry = playgroundEntry(selected, search);
   const items = filterEntries(group, search);
+  const total = items.length + matches.length;
   useEffect(() => {
     if (!selectedEntry) return;
     const back = (event: KeyboardEvent) => {
@@ -353,6 +357,7 @@ function Gallery() {
     navigate();
   };
   const current = selectedEntry?.group ?? group;
+  const comparing = selected === 'Frameworks' || selected.startsWith('Frameworks/');
   return (
     <div className="catalog">
       <div className="theme">
@@ -407,7 +412,9 @@ function Gallery() {
         <div className="mast">
           <span>{selectedEntry ? 'Playground' : 'Componenti'}</span>
         </div>
-        {selectedEntry ? (
+        {comparing ? (
+          <Frameworks path={selected} navigate={navigate} />
+        ) : selectedEntry ? (
           <Playground
             key={selectedEntry.title + ':' + selectedEntry.parts.length}
             entry={selectedEntry}
@@ -422,15 +429,23 @@ function Gallery() {
             <div className="heading">
               <h1>{search.trim() ? 'Risultati' : group}</h1>
               <span>
-                {items.length} {items.length === 1 ? 'esempio' : 'esempi'}
+                {total} {total === 1 ? 'esempio' : 'esempi'}
               </span>
+            </div>
+            <div className="demo-row wrap framework-link">
+              {matches.map(name => (
+                <Button key={name} onClick={() => navigate(frameworkPath(name))}>{name}</Button>
+              ))}
+              <Button variant="outline" onClick={() => navigate(frameworkPath('Button'))}>
+                <Layers /> React / Svelte
+              </Button>
             </div>
             <div className="tiles">
               {items.map((entry) => (
                 <Tile key={entry.title} entry={entry} open={() => navigate(entry.title)} />
               ))}
             </div>
-            {!items.length && (
+            {!total && (
               <p>
                 Nessun componente trovato.{' '}
                 <Button variant="link" onClick={() => find('')}>

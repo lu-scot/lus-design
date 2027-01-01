@@ -1,0 +1,968 @@
+@import "../switch.css";
+
+:where([data-lu-svelte]) .hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) :is(.group > h2, .search li > a) > span, :where([data-lu-svelte]) .page-bar > * > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) .page-bar > * > span {
+  max-width: 10rem;
+}
+
+:where([data-lu-svelte]) .clock {
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .group {
+  display: flex;
+  flex-direction: column;
+}
+
+:where([data-lu-svelte]) .group > h2 {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  height: calc(var(--unit, 4rem) / 2);
+  padding: 0 calc(var(--gap, 10px) / 2) 0.4375rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+:where([data-lu-svelte]) .group > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--w, 1), var(--unit, 4rem));
+  grid-auto-rows: var(--unit, 4rem);
+}
+
+:where([data-lu-svelte]) .block {
+  container-type: size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: calc(var(--gap, 10px) / 2);
+  padding: 0 1rem;
+  border-radius: 1.25rem;
+  background: hsl(var(--section));
+}
+
+@media (hover: hover) {
+  :where([data-lu-svelte]) .block:has(.name > a:hover) {
+    background: hsl(var(--muted));
+  }
+}
+
+:where([data-lu-svelte]) .logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+:where([data-lu-svelte]) .logo picture {
+  display: contents;
+}
+
+:where([data-lu-svelte]) .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:where([data-lu-svelte]) .text {
+  flex: 1;
+  min-width: 0;
+}
+
+:where([data-lu-svelte]) .name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:where([data-lu-svelte]) .name > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole block opens the link; what has its own use sits above it. */
+:where([data-lu-svelte]) .name > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+
+:where([data-lu-svelte]) .name > a:focus-visible {
+  outline: none;
+}
+
+:where([data-lu-svelte]) .name > a:focus-visible::after {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+:where([data-lu-svelte]) .dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--destructive-text));
+}
+
+:where([data-lu-svelte]) .dot.running {
+  background: hsl(var(--success));
+}
+
+:where([data-lu-svelte]) .dot.starting {
+  background: hsl(var(--primary));
+}
+
+/* A ring, so that it differs from the others without its colour. */
+:where([data-lu-svelte]) .dot:is(.stopped, .missing, .unknown) {
+  background: none;
+  box-shadow: inset 0 0 0 2px hsl(var(--destructive-text));
+}
+
+:where([data-lu-svelte]) .dot.unknown {
+  box-shadow: inset 0 0 0 2px hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .block dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+:where([data-lu-svelte]) .block dl > div {
+  display: flex;
+  gap: 0.3125rem;
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) .block dt {
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .block dd {
+  font-weight: 600;
+}
+
+/* The icon says it too, for whoever does not see the color. */
+:where([data-lu-svelte]) .block dd.alert {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: hsl(var(--destructive-text));
+}
+
+:where([data-lu-svelte]) .block dd.alert > .icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* As many whole lines as there is room for under the name, and no wider than
+ * the block: the first figures are the ones that count. */
+:where([data-lu-svelte]) .service dl {
+  --line: calc(1.35em + 0.125rem);
+  max-height: round(down, 100cqh - 2rem, var(--line));
+  overflow: hidden;
+}
+
+:where([data-lu-svelte]) .service dl > div {
+  max-width: 100%;
+}
+
+:where([data-lu-svelte]) .service dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The other pages of figures, in the corner and over the link that covers the
+ * block. The open one is longer, not only coloured. */
+:where([data-lu-svelte]) .figure-pages {
+  position: absolute;
+  z-index: 1;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: none;
+  cursor: pointer;
+}
+
+/* Only what the dots cover when the name is as high as they are: each page
+ * takes about half a rem. */
+:where([data-lu-svelte]) .block:has(.figure-pages) .name {
+  padding-right: calc(var(--figure-pages) * 0.5rem);
+}
+
+:where([data-lu-svelte]) .figure-pages > span {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: hsl(var(--muted-foreground) / 0.45);
+}
+
+:where([data-lu-svelte]) .figure-pages > .on {
+  width: 0.75rem;
+  background: hsl(var(--primary));
+}
+
+@media (pointer: coarse) {
+  :where([data-lu-svelte]) .figure-pages::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
+}
+
+/* As high as the line of figures that takes its place. */
+:where([data-lu-svelte]) .waiting {
+  width: 60%;
+  height: 0.5rem;
+  margin: 0.5625rem 0 0.2875rem;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+}
+
+:where([data-lu-svelte]) .problem {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.125rem;
+  color: hsl(var(--destructive-text));
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Bookmarks: the logo, with the name when there is room for both. */
+:where([data-lu-svelte]) .bookmark {
+  justify-content: center;
+  padding: 0;
+}
+
+:where([data-lu-svelte]) .bookmark .logo {
+  width: 46%;
+  height: 46%;
+}
+
+:where([data-lu-svelte]) .bookmark .text {
+  position: absolute;
+  inset: auto 0 0.75rem;
+  padding: 0 0.5rem;
+}
+
+:where([data-lu-svelte]) .bookmark .name {
+  justify-content: center;
+  font-size: 0.8125rem;
+}
+
+:where([data-lu-svelte]) .bookmark .name > a::after {
+  top: auto;
+  bottom: -0.75rem;
+  height: 100cqh;
+}
+
+@container (max-width: 130px) and (max-height: 130px) {
+  :where([data-lu-svelte]) .bookmark .name {
+    color: transparent;
+  }
+}
+
+@container (min-width: 131px) {
+  :where([data-lu-svelte]) .bookmark .logo {
+    width: 40%;
+    height: 40%;
+  }
+}
+
+/* Wide and low: the name beside the logo, as in the blocks of the services. */
+@container (min-width: 131px) and (max-height: 130px) {
+  :where([data-lu-svelte]) .bookmark .logo {
+    width: 2.375rem;
+    height: 2.375rem;
+    margin-left: 1rem;
+  }
+
+  :where([data-lu-svelte]) .bookmark .text {
+    position: static;
+    flex: 0 1 auto;
+    padding: 0 1rem 0 0;
+  }
+
+  :where([data-lu-svelte]) .bookmark .name {
+    font-size: 0.9375rem;
+  }
+
+  :where([data-lu-svelte]) .bookmark .name > a::after {
+    inset: 0;
+    height: auto;
+  }
+}
+
+:where([data-lu-svelte]) .chart {
+  padding: 0;
+}
+
+:where([data-lu-svelte]) .chart .text {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.875rem 1rem;
+}
+
+:where([data-lu-svelte]) .sign {
+  display: none;
+}
+
+:where([data-lu-svelte]) .legend > .line-0 > dd {
+  color: hsl(var(--primary));
+}
+
+:where([data-lu-svelte]) .plot {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.5rem;
+  touch-action: pan-y;
+}
+
+:where([data-lu-svelte]) .plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:where([data-lu-svelte]) .plot .area {
+  fill: hsl(var(--primary) / 0.16);
+}
+
+:where([data-lu-svelte]) .plot .line {
+  fill: none;
+  stroke: hsl(var(--primary));
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+:where([data-lu-svelte]) .plot .line-1 {
+  stroke: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .plot .line-2 {
+  stroke: hsl(var(--foreground));
+}
+
+:where([data-lu-svelte]) .cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--foreground) / 0.5);
+}
+
+:where([data-lu-svelte]) .moment {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--popover));
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+:where([data-lu-svelte]) .no-samples {
+  margin: auto 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+}
+
+:where([data-lu-svelte]) .units {
+  position: absolute;
+  z-index: 1;
+  top: 0.625rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 2px;
+}
+
+:where([data-lu-svelte]) .units > button {
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:where([data-lu-svelte]) .units > button:first-child {
+  border-radius: 0.875rem 0.375rem 0.375rem 0.875rem;
+}
+
+:where([data-lu-svelte]) .units > button:last-child {
+  border-radius: 0.375rem 0.875rem 0.875rem 0.375rem;
+}
+
+:where([data-lu-svelte]) .units > button[aria-pressed='true'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* One row or one column: the figures without the chart. */
+@container (max-width: 130px) or (max-height: 130px) {
+  :where([data-lu-svelte]) .chart .text {
+    justify-content: center;
+    padding-block: 0.5rem;
+  }
+
+  :where([data-lu-svelte]) .chart :is(.plot, .no-samples) {
+    display: none;
+  }
+}
+
+@container (max-width: 260px) {
+  :where([data-lu-svelte]) .chart .units {
+    display: none;
+  }
+
+  :where([data-lu-svelte]) .chart dl {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+}
+
+@container (max-width: 130px) {
+  :where([data-lu-svelte]) .chart .text {
+    padding-inline: 0.5rem;
+  }
+
+  :where([data-lu-svelte]) .chart .name {
+    font-size: 0.75rem;
+  }
+
+  :where([data-lu-svelte]) .chart dl {
+    font-size: 0.75rem;
+  }
+
+  :where([data-lu-svelte]) .chart dl > div {
+    justify-content: space-between;
+  }
+
+  :where([data-lu-svelte]) .chart dt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where([data-lu-svelte]) .chart .signed > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :where([data-lu-svelte]) .chart .signed {
+    flex: none;
+  }
+
+  :where([data-lu-svelte]) .chart .sign {
+    display: inline;
+  }
+}
+
+/* One column of a phone: "88.8 Mbit/s" has to fit. */
+@container (max-width: 90px) {
+  :where([data-lu-svelte]) .chart .text {
+    padding-inline: 0.375rem;
+  }
+
+  :where([data-lu-svelte]) .chart dl {
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
+  }
+
+  :where([data-lu-svelte]) .chart dl > div {
+    gap: 0.125rem;
+  }
+}
+
+/* A finger needs more than what is drawn. */
+@media (pointer: coarse) {
+  :where([data-lu-svelte]) .units > button {
+    position: relative;
+  }
+
+  :where([data-lu-svelte]) .units > button::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+}
+
+:where([data-lu-svelte]) .page-bar {
+  position: fixed;
+  z-index: 10;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  left: max(var(--edge), env(safe-area-inset-left));
+  display: flex;
+  gap: 0.25rem;
+  /* The pencil is in the other corner. */
+  max-width: calc(100vw - 2 * var(--edge) - var(--floating-size) - 0.5rem);
+  height: var(--floating-size);
+  padding: 0.3125rem;
+  overflow-x: auto;
+  border-radius: calc(var(--floating-size) / 2);
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  scrollbar-width: none;
+}
+
+:where([data-lu-svelte]) .page-bar > :is(a, button) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+:where([data-lu-svelte]) .page-bar > button {
+  cursor: pointer;
+}
+
+:where([data-lu-svelte]) .page-bar > [aria-current]:not([aria-current="false"]) {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+:where([data-lu-svelte]) .page-bar > :focus-visible {
+  outline-offset: -2px;
+}
+
+:where([data-lu-svelte]) .notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1rem calc(var(--gap, 10px) / 2);
+  padding: 1.25rem;
+  border-radius: 1.75rem;
+  background: hsl(var(--section));
+}
+
+:where([data-lu-svelte]) .notice > p {
+  flex: 1 1 16rem;
+  max-width: 65ch;
+}
+
+:where([data-lu-svelte]) .button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.125rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-radius 350ms var(--spring);
+}
+
+:where([data-lu-svelte]) .button:active {
+  border-radius: 0.75rem;
+}
+
+:where([data-lu-svelte]) .button.tonal {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+:where([data-lu-svelte]) .danger.danger {
+  background: hsl(var(--destructive-text) / 0.16);
+  color: hsl(var(--destructive-text));
+}
+
+:where([data-lu-svelte]) .button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:where([data-lu-svelte]) .icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where([data-lu-svelte]) .round {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :where([data-lu-svelte]) :is(.round, .button.tonal, .new-group):hover {
+    background: hsl(var(--secondary));
+  }
+
+  :where([data-lu-svelte]) .danger.danger:hover {
+    background: hsl(var(--destructive-text) / 0.3);
+  }
+}
+
+:where([data-lu-svelte]) .corner {
+  position: fixed;
+  z-index: 10;
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--floating-size);
+  height: var(--floating-size);
+  border: 0;
+  border-radius: calc(var(--floating-size) / 2);
+  background: hsl(var(--primary));
+  box-shadow: var(--shadow);
+  color: hsl(var(--primary-foreground));
+  cursor: pointer;
+  transition: border-radius 350ms var(--spring);
+}
+
+:where([data-lu-svelte]) .corner:is(:hover, :active) {
+  border-radius: 1.25rem;
+}
+
+:where([data-lu-svelte]) .corner > .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* A sheet from the bottom on a phone, a panel on a wide screen. */
+:where([data-lu-svelte]) .sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 1rem);
+  margin: auto 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  color: inherit;
+}
+
+:where([data-lu-svelte]) .sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+:where([data-lu-svelte]) .sheet-body {
+  padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+:where([data-lu-svelte]) .sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+:where([data-lu-svelte]) .sheet-head > h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+:where([data-lu-svelte]) .form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+:where([data-lu-svelte]) .form > label,
+:where([data-lu-svelte]) .label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+:where([data-lu-svelte]) .form > .button {
+  width: 100%;
+  height: 2.75rem;
+  border-radius: 1.375rem;
+}
+
+:where([data-lu-svelte]) .form > .button:active {
+  border-radius: 0.75rem;
+}
+
+:where([data-lu-svelte]) .field {
+  width: 100%;
+  height: 2.75rem;
+  margin-top: 0.375rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.375rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  /* iOS zooms the page into a field with smaller text. */
+  font-size: 1rem;
+}
+
+:where([data-lu-svelte]) .field::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) select.field {
+  appearance: none;
+  background: hsl(var(--muted)) url('./chevron.svg') no-repeat right 1rem center / 1.125rem;
+}
+
+:where([data-lu-svelte]) .with-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+}
+
+:where([data-lu-svelte]) .with-logo > .field {
+  margin: 0;
+}
+
+:where([data-lu-svelte]) .hint,
+:where([data-lu-svelte]) .error {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+:where([data-lu-svelte]) .error {
+  color: hsl(var(--destructive-text));
+}
+
+:where([data-lu-svelte]) .form > :is(.hint, .error):empty {
+  display: none;
+}
+
+:where([data-lu-svelte]) .form > label + .hint,
+:where([data-lu-svelte]) .form > label + .error {
+  margin-top: -0.5rem;
+  padding-left: 1rem;
+}
+
+:where([data-lu-svelte]) .rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 0.875rem;
+}
+
+:where([data-lu-svelte]) .rows > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--section));
+}
+
+:where([data-lu-svelte]) .rows > li:first-child {
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+}
+
+:where([data-lu-svelte]) .rows > li:last-child {
+  border-bottom-right-radius: 1.5rem;
+  border-bottom-left-radius: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  :where([data-lu-svelte]) .sheet {
+    width: 24rem;
+    max-height: calc(100dvh - 3rem);
+    margin: auto var(--edge) var(--edge) auto;
+    border-radius: 1.75rem;
+  }
+
+  :where([data-lu-svelte]) .sheet.beside {
+    margin: var(--top) auto auto var(--left);
+  }
+
+  :where([data-lu-svelte]) .sheet.beside::backdrop {
+    background: rgb(0 0 0 / 0.2);
+  }
+}
+
+:where([data-lu-svelte]) .toast-area {
+  position: fixed;
+  z-index: 11;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  left: 1rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+:where([data-lu-svelte]) .toast {
+  padding: 0.75rem 1.25rem;
+  border-radius: 1.25rem;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+
+:where([data-lu-svelte]) .search {
+  width: min(30rem, calc(100vw - 2rem));
+  margin: 12vh auto auto;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  color: inherit;
+}
+
+:where([data-lu-svelte]) .search::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+:where([data-lu-svelte]) .search input {
+  margin: 0;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 1.375rem;
+  background: hsl(var(--muted));
+  color: inherit;
+  font-size: 1rem;
+}
+
+:where([data-lu-svelte]) .search input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .search ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 0.75rem;
+}
+
+:where([data-lu-svelte]) .search li {
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+:where([data-lu-svelte]) .search li:first-child {
+  border-top-left-radius: 1.25rem;
+  border-top-right-radius: 1.25rem;
+}
+
+:where([data-lu-svelte]) .search li:last-child {
+  border-bottom-right-radius: 1.25rem;
+  border-bottom-left-radius: 1.25rem;
+}
+
+:where([data-lu-svelte]) .search li.active,
+:where([data-lu-svelte]) .search a:hover {
+  background: hsl(var(--secondary));
+}
+
+:where([data-lu-svelte]) .search .none {
+  padding: 0.625rem 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .search li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+}
+
+:where([data-lu-svelte]) .search .logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-lu-svelte]) * {
+    transition: none !important;
+  }
+}

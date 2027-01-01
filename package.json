@@ -1,7 +1,7 @@
 {
   "name": "lus-design",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "license": "GPL-3.0-only",
   "files": [
@@ -21,7 +21,11 @@
     "./helpers/*": "./src/*.ts",
     "./api": "./src/api.ts",
     "./base.css": "./src/base.css",
-    "./components.css": "./src/app.css"
+    "./components.css": "./src/app.css",
+    "./tokens.css": "./src/tokens.css",
+    "./svelte.css": "./src/svelte/controls.css",
+    "./svelte/*": "./src/svelte/*.svelte",
+    "./svelte-editor.css": "./src/svelte/editor.css"
   },
   "scripts": {
     "build": "tsc && vite build",
@@ -30,7 +34,8 @@
     "catalog": "storybook build",
     "gallery": "vite build --config gallery.config.ts && vite preview --config gallery.config.ts --host 127.0.0.1 --port 6010 --strictPort",
     "lint": "oxlint src gallery stories checks",
-    "check:browser": "playwright test -c checks/playwright.config.js"
+    "check:browser": "playwright test -c checks/playwright.config.js",
+    "check:svelte": "svelte-check --workspace src/svelte --fail-on-warnings"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
@@ -55,6 +60,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
     "@storybook/react-vite": "11.1.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -64,6 +70,8 @@
     "happy-dom": "^21.0.4",
     "oxlint": "1.100.0",
     "storybook": "11.1.2",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.3",
     "typescript": "5.9.3",
     "vite": "^8.4.4",
@@ -71,6 +79,18 @@
   },
   "peerDependencies": {
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "svelte": "^5.61.1"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

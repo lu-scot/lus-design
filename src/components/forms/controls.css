@@ -1,0 +1,426 @@
+.ls-inset .form-control.ls-field {
+  border-color: hsl(var(--section));
+  background: hsl(var(--section));
+}
+.ls-field[hidden] { display: none; }
+@media (pointer: coarse) {
+  .form-control.ls-field { font-size: 1rem; }
+}
+
+.btn.ls-danger {
+  color: hsl(var(--destructive-text));
+  background: hsl(var(--destructive) / 0.16);
+}
+@media (hover: hover) {
+  .btn.ls-danger:hover { background: hsl(var(--destructive) / 0.24); }
+}
+.search-lens.ls-floating {
+  bottom: max(var(--corner-button-edge), env(safe-area-inset-bottom));
+}
+.ls-plain {
+  text-align: start;
+  cursor: pointer;
+}
+.form-control.ls-field:focus-visible,
+textarea.form-control.ls-lines:focus-visible,
+.ls-plain:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.ls-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ls-list.list-group-segmented > .list-group-item {
+  border: 0;
+  background: hsl(var(--section));
+}
+.ls-list.list-group-segmented.ls-inset > .list-group-item {
+  background: hsl(var(--muted));
+}
+.ls-inset .ls-icon { background: hsl(var(--section)); }
+.ls-switch-list {
+  overflow-y: auto;
+  max-height: min(26rem, 45dvh);
+}
+.ls-switch-list > li { flex: none; }
+.ls-switch-list label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ls-switch-list label > :last-child { margin-left: auto; }
+.ls-switch-list strong { font-size: 0.9375rem; font-weight: 600; }
+.ls-switch-list small {
+  display: block;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.ls-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: hsl(var(--popover));
+}
+
+.ls-bar {
+  height: 0.5rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--secondary));
+}
+
+.ls-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  transition: width 400ms var(--ease-out-quint);
+}
+
+/* A round icon button: pause, resume, save, remove. */
+.ls-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+@media (hover: hover) {
+  .ls-icon:hover {
+    background: hsl(var(--secondary));
+  }
+}
+
+.ls-icon:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.ls-icon > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ls-sheet-backdrop::backdrop { background: transparent; }
+html:has(.ls-sheet-backdrop[open]) { overflow: hidden; }
+.ls-sheet-backdrop:where([open]) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: inherit;
+  border: 0;
+  position: fixed;
+  z-index: 600;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* iOS puts the keyboard over the bottom of the page: the sheet rises above it. */
+  padding-bottom: var(--keyboard-inset, 0px);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* The sheet's colour carries on below it, so the page never shows between the
+   sheet and the keyboard. */
+.ls-sheet-backdrop::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  /* Past the bottom edge too: the inset misses the bar above the iPhone keyboard. */
+  bottom: -50vh;
+  left: 0;
+  height: calc(var(--keyboard-inset, 0px) + 50vh);
+  background: hsl(var(--card));
+}
+
+/* iOS shows the page past the bottom edge behind its keyboard, where no fixed
+   element is drawn: while a field of the sheet has the keyboard the page hides
+   and the sheet's colour shows there. The focus decides, not the measured
+   keyboard, since each iOS browser counts its own bars differently. */
+@media (max-width: 1023.98px) and (pointer: coarse) {
+  html:has(.ls-sheet :is(textarea, input:not([type="checkbox"], [type="radio"], [type="file"])):focus),
+  html:has(.ls-sheet :is(textarea, input:not([type="checkbox"], [type="radio"], [type="file"])):focus) body {
+    background: hsl(var(--card));
+  }
+
+  html:has(.ls-sheet :is(textarea, input:not([type="checkbox"], [type="radio"], [type="file"])):focus) #root {
+    visibility: hidden;
+  }
+
+  .ls-sheet-backdrop {
+    visibility: visible;
+  }
+}
+
+.ls-sheet {
+  --sheet-hidden: translateY(100%);
+  overflow-y: auto;
+  width: 100%;
+  max-height: calc(var(--panel-room, 100dvh) - env(safe-area-inset-top) - 1rem);
+  padding: 1.25rem 1.25rem calc(1.25rem + var(--panel-safe-bottom, env(safe-area-inset-bottom)));
+  border-top: 1px solid hsl(var(--border));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: hsl(var(--card));
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Opening decelerates into place; closing speeds up, since slowing down to
+   the end would hold it half shown. */
+.ls-sheet-backdrop {
+  animation: 280ms cubic-bezier(0.2, 0, 0, 1) both ls-fade-in;
+}
+
+.ls-sheet {
+  animation: 280ms cubic-bezier(0.2, 0, 0, 1) both ls-sheet-in;
+}
+
+.ls-sheet-backdrop[data-closing] {
+  animation: 200ms cubic-bezier(0.3, 0, 1, 1) both ls-fade-out;
+}
+
+.ls-sheet-backdrop[data-closing] > .ls-sheet {
+  animation: 200ms cubic-bezier(0.3, 0, 1, 1) both ls-sheet-out;
+}
+
+@keyframes ls-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ls-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ls-sheet-in {
+  from {
+    transform: var(--sheet-hidden);
+  }
+}
+
+@keyframes ls-sheet-out {
+  to {
+    transform: var(--sheet-hidden);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ls-sheet-backdrop {
+    justify-content: flex-end;
+    padding: 1.5rem 1.5rem calc(1.5rem + var(--keyboard-inset, 0px));
+    background: transparent;
+  }
+
+  .ls-sheet-backdrop::after {
+    display: none;
+  }
+
+  .ls-sheet {
+    --sheet-hidden: translateY(calc(100% + 1.5rem));
+    width: 33.75rem;
+    max-height: 100%;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.75rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.btn-group.ls-segments {
+  display: flex;
+  width: 100%;
+}
+
+.btn-group.ls-segments > .btn {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-group.ls-segments > .btn:has(:focus-visible) {
+  z-index: 1;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* One line as tall as the other fields of the panel; it grows with the links
+   pasted in it. */
+textarea.form-control.ls-lines {
+  min-height: 3rem;
+  /* Text scrolls over a textarea's padding, up to the round edge: borders of
+     the same colour keep a long link away from it. */
+  border-width: 1px 1rem;
+  padding: 0.6875rem 0;
+  border-radius: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  /* A scrollbar would cover the only line of a long link. */
+  overflow-x: hidden;
+  resize: none;
+}
+
+.ls-media {
+  --viewer-btn-size: var(--media-button-size);
+  --viewer-edge: 0.75rem;
+  --viewer-top: max(var(--viewer-edge), env(safe-area-inset-top));
+  /* The page's text is dark in light mode; these sit on black. */
+  --ring: 0 0% 100%;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: #fff;
+  transition: 280ms cubic-bezier(0.2, 0, 0, 1);
+  transition-property: opacity, transform;
+}
+
+@starting-style {
+  .ls-media[open] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+html:has(.ls-media[open]) {
+  overflow: hidden;
+}
+
+.ls-media-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--viewer-btn-size);
+  height: var(--viewer-btn-size);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: calc(var(--viewer-btn-size) / 2);
+  background: rgba(0, 0, 0, 0.5);
+  /* On the picture, not the page: white whatever the mode. */
+  color: #fff;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-radius 350ms var(--ease-spring);
+}
+
+.ls-media-btn:active {
+  border-radius: calc(var(--viewer-btn-size) * 0.3);
+}
+
+@media (hover: hover) {
+  .ls-media-btn:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.7);
+  }
+}
+
+.ls-media-btn > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ls-media-btn:focus-visible {
+  box-shadow: 0 0 0 2px #000;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.ls-media-title {
+  overflow: hidden;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.ls-media-arrow {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  left: max(var(--viewer-edge), env(safe-area-inset-left));
+  translate: 0 -50%;
+}
+
+.ls-media-arrow.is-next {
+  right: max(var(--viewer-edge), env(safe-area-inset-right));
+  left: auto;
+}
+
+/* Opacity keeps buttons in the keyboard order; hidden buttons must not take taps. */
+.ls-media-frame :is(.ls-media-btn, .ls-media-title) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ls-media-frame:is(.is-overlay-active, :has(:focus-visible), :has(.ls-media-broken)) :is(.ls-media-btn, .ls-media-title) {
+  opacity: 1;
+}
+
+.ls-media-frame:is(.is-overlay-active, :has(:focus-visible), :has(.ls-media-broken)) .ls-media-btn {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-media,
+  .ls-media-btn,
+  .ls-media-title {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-bar > span { transition: none; }
+  .ls-sheet, .ls-sheet-backdrop { animation: none; }
+}
+.ls-media-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.ls-media-broken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 22rem;
+  padding: 1rem;
+  text-align: center;
+  line-height: 1.45;
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'" />
+    <title>Lu’s Design · Svelte</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; background: hsl(var(--page)); color: hsl(var(--foreground)); font-family: system-ui, sans-serif }
+      #root { display: grid; place-items: center; min-height: 100dvh; padding: 1rem }
+      button, input, select { font: inherit }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-lu-svelte></div>
+    <script type="module" src="/gallery/svelte.ts"></script>
+  </body>
+</html>

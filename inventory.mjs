@@ -17,9 +17,13 @@ for (const path of readdirSync('src', {recursive:true}).sort()) {
   }
   rows.push('| ['+path+'](src/'+path+') | '+ [...names].map(name=>'\x60'+name+'\x60').join(', ')+' |');
 }
+const svelte = readdirSync('src/svelte').filter(name => name.endsWith('.svelte')).sort();
 writeFileSync('INVENTORY.md', [
   '# React modules', '',
   'GoonCave 4830c132 · '+rows.length+' modules. Paths match frontend/src. The application bootstrap main.tsx stays in the host.',
   '', 'Import from `lus-design/<path without .tsx>`. App is the default export. Internal components live with their parent.',
-  '', '| Module | Runtime exports |','| --- | --- |', ...rows, ''
+  '', '| Module | Runtime exports |','| --- | --- |', ...rows, '',
+  '## Svelte 5 modules', '',
+  'Import the default export from `lus-design/svelte/Name`. See [integration](INTEGRATION.md) for styles.', '',
+  ...svelte.map(file => '- [' + file.slice(0, -7) + '](src/svelte/' + file + ')'), ''
 ].join('\n'));

@@ -1,0 +1,78 @@
+.form-check-input[role='switch']:where([data-slot='switch']) {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid hsl(var(--input));
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.form-check-input[role='switch']:where([data-slot='switch'])::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: hsl(var(--input));
+  transform: translateY(-50%);
+  transition:
+    left 300ms var(--ease-spring),
+    width 300ms var(--ease-spring),
+    height 300ms var(--ease-spring),
+    background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .form-check-input[role='switch']:where([data-slot='switch']):hover:not(:checked)::before {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+.form-check-input[role='switch']:where([data-slot='switch']):checked {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+}
+
+.form-check-input[role='switch']:where([data-slot='switch']):checked::before {
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: hsl(var(--primary-foreground));
+}
+
+/* Pressed: the handle grows to 28px about its own centre. */
+.form-check-input[role='switch']:where([data-slot='switch']):active::before {
+  left: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.form-check-input[role='switch']:where([data-slot='switch']):checked:active::before {
+  left: 20px;
+}
+
+.form-check-input[role='switch']:where([data-slot='switch']):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.form-check-input[role='switch']:where([data-slot='switch']):disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-check-input[role='switch']:where([data-slot='switch']),
+  .form-check-input[role='switch']:where([data-slot='switch'])::before {
+    transition: none;
+  }
+}

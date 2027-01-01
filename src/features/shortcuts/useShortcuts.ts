@@ -1,3 +1,4 @@
+import { openDialogs } from '../../lib/dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
@@ -16,7 +17,7 @@ import { queryKeys } from '../../lib/query-keys';
  * then the dialog may be gone.
  */
 export const dialogOwnsKey = (event: KeyboardEvent): boolean =>
-  event.defaultPrevented || document.querySelector('[role="dialog"]') !== null;
+  event.defaultPrevented || document.querySelector(openDialogs) !== null;
 
 /**
  * The user's key bindings, filled out with the defaults. Kept on the server

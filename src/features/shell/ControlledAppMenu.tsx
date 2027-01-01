@@ -1,3 +1,4 @@
+import { openDialogs } from '../../lib/dialog';
 import { Link } from '@tanstack/react-router';
 import { Compass, History, Images, Rss, Settings, X, type LucideIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
@@ -134,7 +135,7 @@ export function ControlledAppMenu({
       isOpen ||
       (canSwipeOpen &&
         !permanent &&
-        !document.querySelector('[role="dialog"]') &&
+        !document.querySelector(openDialogs) &&
         !startsInSidewaysScrolled(target)),
     layers: (size) => {
       const pushed = (progress: number) => ({ transform: `translateX(${progress * size}px)` });
