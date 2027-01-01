@@ -1,3 +1,4 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import ts from 'typescript';
@@ -29,11 +30,12 @@ function examples() {
 export default defineConfig({
   plugins: [
     react(),
+    svelte(),
     {
       name: 'component-examples',
       resolveId: (id) => (id === 'virtual:examples' ? '\0' + id : null),
       load: (id) => (id === '\0virtual:examples' ? 'export default ' + JSON.stringify(examples()) : null)
     }
   ],
-  build: { outDir: 'gallery-static' }
+  build: { outDir: 'gallery-static', rolldownOptions: { input: ['index.html', 'svelte.html'] } }
 });

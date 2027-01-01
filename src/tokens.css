@@ -1,0 +1,31 @@
+@import "./palette.css";
+@import "./light.css" (prefers-color-scheme: light);
+
+:root {
+  color-scheme: dark;
+  --page: var(--lu-dark-page-background);
+  --floating-size: var(--lu-dark-floating-button-size);
+  --shadow: var(--lu-dark-floating-button-shadow);
+  --floating-button-shadow: var(--shadow);
+  --page-background: var(--page);
+  --foreground: var(--lu-dark-foreground);
+  --section: var(--lu-dark-section);
+  --popover: var(--lu-dark-popover);
+  --muted: var(--lu-dark-muted);
+  --secondary: var(--lu-dark-secondary);
+  --muted-foreground: var(--lu-dark-muted-foreground);
+  --success: var(--lu-dark-success);
+  --spring: var(--lu-dark-ease-spring);
+  --primary: 35 100% 74%;
+  --primary-foreground: 39 100% 19%;
+  --destructive: 0 72% 42%;
+  --destructive-text: var(--lu-dark-destructive-text);
+  --edge: 1.5rem;
+  --input: var(--lu-dark-input);
+  --ring: var(--primary);
+  --ease-spring: var(--spring);
+}
+
+@media (max-width: 1023px) {
+  :root { --edge: 1.25rem; }
+}

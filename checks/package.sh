@@ -33,3 +33,41 @@ grep -Fq '.focus-visible\:ring-\[3px\]' dist/assets/*.css
 grep -Fq '.form-check-input' dist/assets/*.css
 test "$(grep -o -- '--primary:' dist/assets/*.css | wc -l)" -eq 1
 ls dist/assets/bricolage-grotesque-*.woff2 >/dev/null
+
+# A Svelte-only entry must not bundle the React runtime, even transitively.
+npm install --ignore-scripts --no-audit svelte@5 @sveltejs/vite-plugin-svelte@7
+cat > vite.config.mjs <<'JS'
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+export default {
+  plugins: [svelte(), {
+    name: 'svelte-only',
+    generateBundle(_, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        for (const path of Object.keys(chunk.modules)) {
+          if (/\/node_modules\/(react|react-dom)\//.test(path)) this.error('Unexpected React dependency: ' + path);
+        }
+      }
+    }
+  }]
+};
+JS
+echo '<main data-lu-svelte></main><script type="module" src="/main.js"></script>' > index.html
+cat > main.js <<'JS'
+import { mount } from 'svelte';
+import 'lus-design/tokens.css';
+import 'lus-design/svelte.css';
+import 'lus-design/svelte-editor.css';
+JS
+# Keep every public entry reachable so tree shaking cannot hide a React import.
+node --input-type=module >> main.js <<'JS'
+import { readFileSync } from 'node:fs';
+const inventory = readFileSync('node_modules/lus-design/INVENTORY.md', 'utf8');
+const names = Array.from(inventory.matchAll(/src\/svelte\/(\w+)\.svelte/g), match => match[1]);
+if (!names.length) throw Error('Missing Svelte inventory');
+for (const name of names) console.log(`import ${name} from 'lus-design/svelte/${name}';`);
+console.log(`window.examples = { ${names.join(', ')} };`);
+console.log("mount(Button, { target: document.querySelector('main'), props: { 'aria-label': 'Save' } });");
+JS
+npx --no-install vite build
+grep -Fq -- '--lu-light-page-background:' dist/assets/*.css

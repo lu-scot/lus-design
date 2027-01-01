@@ -1,0 +1,26 @@
+:root {
+  --lu-dark-destructive-text: 0 95% 82%;
+  --lu-light-destructive-text: 0 78% 32%;
+  --lu-dark-page-background: 0 0% 0%;
+  --lu-dark-floating-button-size: 3.875rem;
+  --lu-dark-floating-button-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --lu-dark-foreground: 0 0% 100%;
+  --lu-dark-section: 0 0% 10%;
+  --lu-dark-popover: 0 0% 14%;
+  --lu-dark-muted: 0 0% 18%;
+  --lu-dark-secondary: 0 0% 22%;
+  --lu-dark-muted-foreground: 0 0% 65%;
+  --lu-dark-success: 145 63% 49%;
+  --lu-dark-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lu-light-page-background: 0 0% 96%;
+  --lu-light-foreground: 0 0% 7%;
+  --lu-light-section: 0 0% 100%;
+  --lu-light-popover: 0 0% 100%;
+  --lu-light-muted: 0 0% 91%;
+  --lu-light-secondary: 0 0% 86%;
+  --lu-light-muted-foreground: 0 0% 38%;
+  --lu-light-success: 145 63% 32%;
+  --lu-light-floating-button-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --lu-dark-input: 0 0% 50%;
+  --lu-light-input: 0 0% 48%;
+}

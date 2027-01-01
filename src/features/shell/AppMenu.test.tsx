@@ -4,6 +4,7 @@ import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { dialogOwnsKey } from '../shortcuts/useShortcuts';
 import { AppMenu } from './AppMenu';
 import { ControlledAppMenu } from './ControlledAppMenu';
 import type { useFingerOpening } from '../../lib/fingerOpening';
@@ -78,6 +79,23 @@ it('limits the notice to the sidebar and closes on reselect without clearing a d
   await vi.waitFor(() => expect(document.activeElement).toBe(button));
 });
 
+it.each(['[role="alertdialog"]', '[role="dialog"]', 'dialog[open]'])('blocks background gestures and shortcuts behind %s', async selector => {
+  mockSidebar(false);
+  await render(false);
+  const target = document.querySelector('aside')!;
+  const modal = document.body.appendChild(document.createElement('dialog'));
+  if (selector === 'dialog[open]') modal.open = true;
+  else modal.setAttribute('role', selector.includes('alert') ? 'alertdialog' : 'dialog');
+  const key = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+  try {
+    expect(gesture.canDrag(target, false)).toBe(false);
+    expect(dialogOwnsKey(key)).toBe(true);
+  } finally {
+    modal.remove();
+  }
+  expect(dialogOwnsKey(key)).toBe(false);
+});
+
 it('yields to sideways scrolling and releases the drawer when the sidebar takes over', async () => {
   const { media, wide } = mockSidebar(false);
   await render(false);
@@ -133,4 +151,26 @@ it('never mounts the modal for a desktop open request, even on first render', as
   await render(true);
   expect(document.querySelector('.app-menu-scrim')).toBeNull();
   expect(setOpen).toHaveBeenCalledTimes(2);
+});
+
+it('preserves selected tiles when Escape dismisses a native dialog', async () => {
+  const { useGridSelection } = await import('../selection/useGridSelection');
+  function Grid() {
+    const { active, toggle } = useGridSelection();
+    return <button aria-pressed={active} onClick={() => toggle('tile')} />;
+  }
+  await act(() => root.render(<Grid />));
+  const tile = document.querySelector('button')!;
+  await act(() => tile.click());
+  const dialog = document.body.appendChild(document.createElement('dialog'));
+  const escape = () => act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+  try {
+    dialog.showModal();
+    await escape();
+    expect(tile.getAttribute('aria-pressed')).toBe('true');
+  } finally {
+    dialog.remove();
+  }
+  await escape();
+  expect(tile.getAttribute('aria-pressed')).toBe('false');
 });

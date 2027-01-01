@@ -99,7 +99,7 @@ export const groups = {
 };
 export type Group = keyof typeof groups;
 export const categories = Object.keys(groups) as Group[];
-export const modules = inventory.split('\n').flatMap((line) => {
+const inventoryModules = inventory.split('\n').flatMap((line) => {
   const path = line.match(/\(src\/(.*)\.tsx\)/)?.[1];
   if (!path) return [];
   const names = Array.from(
@@ -108,6 +108,9 @@ export const modules = inventory.split('\n').flatMap((line) => {
   );
   return [{ path, id: path.split('/').pop()!, names }];
 });
+export const modules = inventoryModules.filter(m => !m.path.startsWith('components/forms/'));
+export const formNames = inventoryModules.filter(m => m.path.startsWith('components/forms/')).flatMap(m => m.names);
+export const svelteNames = Array.from(inventory.matchAll(/\(src\/svelte\/(\w+)\.svelte\)/g), match => match[1]);
 const routes: Record<string, string> = {
   Gallery: 'GalleryView',
   Explore: 'ExploreView',

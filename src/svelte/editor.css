@@ -1,0 +1,432 @@
+/* The edit mode. It comes after gridstack.css, whose names it uses. */
+:where([data-lu-svelte]) .edit-title {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem 0.75rem;
+}
+
+:where([data-lu-svelte]) .edit-title > .tonal {
+  margin-left: auto;
+}
+
+/* Its layers stay under the bars. */
+:where([data-lu-svelte]) .stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: 0.5rem;
+}
+
+/* The phone's layout as wide as the page shows it below 1024 px; on a
+ * computer, as wide as an iPhone 15 (393 px). */
+:where([data-lu-svelte]) .stage.phone {
+  max-width: 30rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 1024px) {
+  :where([data-lu-svelte]) .stage.phone {
+    max-width: 24.5625rem;
+  }
+}
+
+:where([data-lu-svelte]) .edit-group > .grid-stack-item-content {
+  inset: 0 !important;
+  overflow: visible !important;
+}
+
+:where([data-lu-svelte]) .edit-group > .grid-stack-item-content::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  border-radius: 1.5rem;
+  background: hsl(var(--foreground) / 0.06);
+}
+
+:where([data-lu-svelte]) .edit-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: calc(var(--unit) / 2);
+  padding: 0 0.75rem;
+  cursor: grab;
+}
+
+:where([data-lu-svelte]) .edit-head > .icon {
+  color: hsl(var(--muted-foreground));
+}
+
+:where([data-lu-svelte]) .edit-head > h2 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) .edit-head > .round {
+  width: 2rem;
+  height: 2rem;
+  background: none;
+}
+
+/* The library makes a column a part of the group's width, so the blocks would
+ * stretch while the group is resized. */
+:where([data-lu-svelte]) .edit-blocks {
+  --gs-column-width: var(--unit) !important;
+}
+
+:where([data-lu-svelte]) .edit-block {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:where([data-lu-svelte]) .edit-block > .grid-stack-item-content {
+  inset: calc(var(--gap) / 2) !important;
+  overflow: visible !important;
+}
+
+:where([data-lu-svelte]) .edit-block .block {
+  height: 100%;
+  margin: 0;
+}
+
+/* A small bookmark has no pointer over it to show its name. */
+@container (max-width: 130px) and (max-height: 130px) {
+  :where([data-lu-svelte]) .edit-block .bookmark .text {
+    bottom: 0.375rem;
+    padding: 0 0.375rem;
+  }
+
+  :where([data-lu-svelte]) .edit-block .bookmark .name {
+    display: block;
+    overflow: hidden;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.6875rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where([data-lu-svelte]) .edit-block .bookmark .logo {
+    margin-bottom: 0.75rem;
+  }
+}
+
+:where([data-lu-svelte]) .edit-block.selected .block {
+  outline: 2px solid hsl(var(--primary));
+}
+
+:where([data-lu-svelte]) .edit-block:focus-visible {
+  outline: none;
+}
+
+:where([data-lu-svelte]) .edit-block:focus-visible .block {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+
+:where([data-lu-svelte]) .edit-block.ui-draggable-dragging .block {
+  background: hsl(var(--secondary));
+  box-shadow: var(--shadow);
+}
+
+/* The corner that resizes: its name in the library is kept. */
+:where([data-lu-svelte]) .grid-stack-item > .ui-resizable-se {
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: none;
+  transform: none;
+  /* A finger here resizes and never scrolls the page. */
+  touch-action: none;
+}
+
+:where([data-lu-svelte]) .grid-stack-item > .ui-resizable-se::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: solid hsl(var(--primary));
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 0.5rem;
+}
+
+/* A block in the corner of its group covers the group's handle almost whole:
+ * the block's one is above, and the group's reaches outside. */
+:where([data-lu-svelte]) .edit-block > .ui-resizable-se {
+  z-index: 102;
+}
+
+:where([data-lu-svelte]) .edit-group > .ui-resizable-se {
+  /* No further: on a phone the edge of the screen is there. */
+  right: -0.4375rem;
+  bottom: -0.625rem;
+  width: 2.1875rem;
+  height: 2.375rem;
+}
+
+:where([data-lu-svelte]) .edit-group > .ui-resizable-se::after {
+  right: 0.5625rem;
+  bottom: 0.8125rem;
+  border-color: hsl(var(--muted-foreground));
+  border-bottom-right-radius: 0.625rem;
+}
+
+:where([data-lu-svelte]) .grid-stack-placeholder > .placeholder-content {
+  inset: calc(var(--gap) / 2) !important;
+  border: 2px dashed hsl(var(--primary) / 0.7);
+  border-radius: 1.25rem;
+  background: none;
+}
+
+:where([data-lu-svelte]) .tools {
+  position: absolute;
+  top: calc(var(--unit) * var(--y));
+  left: calc(var(--unit) * var(--x));
+  z-index: 8;
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border-radius: 1.5rem;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  transform: translateY(calc(-100% + 0.5rem));
+}
+
+:where([data-lu-svelte]) .tools.right {
+  transform: translate(-100%, calc(-100% + 0.5rem));
+}
+
+:where([data-lu-svelte]) .new-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 3rem;
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: hsl(var(--foreground) / 0.06);
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:where([data-lu-svelte]) .edit-bar {
+  position: fixed;
+  z-index: 10;
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.625rem;
+  border-radius: 1.75rem;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+}
+
+:where([data-lu-svelte]) .edit-bar > .button {
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) .edit-bar > .done.done {
+  width: 2.25rem;
+  padding: 0;
+}
+
+:where([data-lu-svelte]) .edit-state {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+:where([data-lu-svelte]) .edit-problem {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: min(24rem, calc(100vw - 2 * var(--edge)));
+  padding: 1rem 1.25rem;
+  border-radius: 1.5rem;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* The buttons that save are in the other corner. */
+:where([data-lu-svelte]) .edit-title + .page-bar {
+  max-width: calc(100vw - 2 * var(--edge) - 24rem);
+}
+
+@media (max-width: 1023px) {
+  /* The pages go under the title: the buttons that save take the bottom. */
+  :where([data-lu-svelte]) .edit-title + .page-bar {
+    position: static;
+    margin-top: 0.75rem;
+    max-width: 100%;
+    box-shadow: none;
+  }
+
+  :where([data-lu-svelte]) .edit-bar > .button {
+    padding: 0 0.75rem;
+  }
+
+  /* Saved shows nothing; the words stay for screen readers. */
+  :where([data-lu-svelte]) .edit-state:not(:has(.icon)) {
+    position: absolute;
+    padding: 0;
+  }
+
+  /* Four would not fit: the icon says it, the words stay for screen readers. */
+  :where([data-lu-svelte]) .edit-state > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :where([data-lu-svelte]) .stage.desktop {
+    overflow: auto hidden;
+    padding-bottom: 0.625rem;
+  }
+
+  :where([data-lu-svelte]) .stage.desktop > .edit-canvas {
+    width: 62rem;
+  }
+}
+
+:where([data-lu-svelte]) .figure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where([data-lu-svelte]) .figure-list > li {
+  display: flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  background: hsl(var(--muted));
+}
+
+:where([data-lu-svelte]) .figure-list > li:first-child {
+  border-top-left-radius: 1.125rem;
+  border-top-right-radius: 1.125rem;
+}
+
+:where([data-lu-svelte]) .figure-list > li:last-child {
+  border-bottom-left-radius: 1.125rem;
+  border-bottom-right-radius: 1.125rem;
+}
+
+:where([data-lu-svelte]) .figure-list > li.dragged {
+  position: relative;
+  z-index: 1;
+  background: hsl(var(--popover));
+  box-shadow: var(--shadow);
+}
+
+:where([data-lu-svelte]) .figure-list label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-left: 1rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+:where([data-lu-svelte]) .figure-list input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: hsl(var(--primary));
+}
+
+:where([data-lu-svelte]) .figure-list .value {
+  margin-left: auto;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* It moves at the first touch, as the corner of a block does. */
+:where([data-lu-svelte]) .figure-list .grip {
+  align-self: stretch;
+  width: 2.75rem;
+  border: 0;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: grab;
+  touch-action: none;
+}
+
+:where([data-lu-svelte]) .figure-list > li.dragged .grip {
+  cursor: grabbing;
+}
+
+:where([data-lu-svelte]) .figure-list + .hint {
+  margin-top: 0.375rem;
+  padding-left: 1rem;
+}
+
+/* Dashed: the blocks are out of the pages, not in a group. */
+:where([data-lu-svelte]) .hidden-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where([data-lu-svelte]) .hidden-list > li {
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border: 1.5px dashed hsl(var(--muted-foreground) / 0.5);
+  border-radius: 1.125rem;
+}
+
+:where([data-lu-svelte]) .hidden-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+:where([data-lu-svelte]) .hidden-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where([data-lu-svelte]) .hidden-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}

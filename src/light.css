@@ -1,0 +1,16 @@
+:root:not(.dark) {
+  color-scheme: light;
+  --page: var(--lu-light-page-background);
+  --shadow: var(--lu-light-floating-button-shadow);
+  --input: var(--lu-light-input);
+  --foreground: var(--lu-light-foreground);
+  --section: var(--lu-light-section);
+  --popover: var(--lu-light-popover);
+  --muted: var(--lu-light-muted);
+  --secondary: var(--lu-light-secondary);
+  --muted-foreground: var(--lu-light-muted-foreground);
+  --success: var(--lu-light-success);
+  --primary: 39 100% 26%;
+  --primary-foreground: 28 100% 97%;
+  --destructive-text: var(--lu-light-destructive-text);
+}

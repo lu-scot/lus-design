@@ -128,3 +128,85 @@ test('compare every gallery entry with the base revision', async ({page}, info) 
     expect(growth(previous,median,1.5)).toBe(false);
   }
 });
+
+test('keyboard and pointer parity between React and Svelte', async ({page}) => {
+  await page.goto(url(6100));
+  await page.getByRole('button', {name:'React / Svelte'}).click();
+  const frameworks = page.getByRole('group', {name:'Framework', exact:true});
+  const controls = page.getByRole('group', {name:'Componenti del framework'});
+  for (const framework of ['React', 'Svelte']) {
+    await frameworks.getByRole('button', {name:framework}).click();
+    const stage = framework === 'Svelte' ? page.frameLocator('.play iframe') : page.locator('.play');
+    const select = name => controls.getByRole('button', {name, exact:true}).click();
+    await select('Button');
+    const save = stage.getByRole('button', {name:'Salva', exact:true});
+    await save.press('Enter');
+    const saved = stage.getByRole('button', {name:'Salvato', exact:true});
+    if (width < 1000) await saved.tap();
+    else await saved.click();
+    await expect(save).toBeVisible();
+    await select('Input');
+    const input = stage.getByPlaceholder('Cerca tag');
+    await input.fill('Test');
+    await expect(input).toHaveValue('Test');
+    await select('Switch');
+    const toggle = stage.getByRole('switch', {name:'Anteprime'});
+    const wasChecked = await toggle.isChecked();
+    await toggle.press('Space');
+    await expect(toggle).toBeChecked({checked:!wasChecked});
+    await select('Select');
+    const list = stage.getByRole('combobox');
+    if (framework === 'Svelte') {
+      await list.selectOption({label:'Preferiti'});
+      await expect(list.locator('option:checked')).toHaveText('Preferiti');
+    } else {
+      await list.click();
+      await page.getByRole('option', {name:'Preferiti'}).click();
+      await expect(list).toContainText('Preferiti');
+    }
+    for (const name of await controls.getByRole('button').allTextContents()) {
+      await select(name);
+      await expect(stage.locator(framework === 'Svelte' ? '#root > *' : '.stage > *').first()).toBeVisible();
+      await expect(page.locator('.code pre')).toContainText(name);
+    }
+  }
+});
+
+test('keyboard focus indicators and dialog actions stay visible', async ({page}) => {
+  await page.goto(url(6100));
+  await page.getByRole('button', {name:'React / Svelte'}).click();
+  const controls = page.getByRole('group', {name:'Componenti del framework'});
+  const select = name => controls.getByRole('button', {name, exact:true}).click();
+  const stage = page.locator('.play');
+  for (const name of ['Field', 'TextArea']) {
+    await select(name);
+    const input = stage.getByRole('textbox');
+    await input.press('End');
+    await expect(input).toBeFocused();
+    await expect(input).not.toHaveCSS('outline-style', 'none');
+    await expect(input).not.toHaveCSS('outline-width', '0px');
+  }
+  await select('SurfaceList');
+  const row = stage.getByRole('listitem').first();
+  await expect(row).toHaveCSS('border-top-width', '0px');
+  await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const fill = await row.evaluate(element => getComputedStyle(element).backgroundColor);
+  await select('SwitchList');
+  await expect(stage.getByRole('listitem').first()).not.toHaveCSS('background-color', fill);
+  await select('MediaDialog');
+  await stage.getByRole('button', {name:'Apri anteprima'}).click();
+  const dialog = page.getByRole('dialog', {name:'Anteprima'});
+  const close = dialog.getByRole('button', {name:'Chiudi'});
+  await expect(close).toHaveCSS('opacity', '1');
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await select('Action');
+  const danger = stage.getByRole('button', {name:'Annulla selezione'});
+  const contrast = () => new AxeBuilder({page}).include('.play').withRules(['color-contrast']).analyze();
+  await expect(danger).toBeVisible();
+  expect((await contrast()).violations).toEqual([]);
+  if (width >= 1000) {
+    await danger.hover();
+    expect((await contrast()).violations).toEqual([]);
+  }
+});

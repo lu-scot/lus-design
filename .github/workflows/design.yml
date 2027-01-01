@@ -23,9 +23,11 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run lint
+      - run: npm run check:svelte
+      - run: node inventory.mjs && git diff --exit-code -- INVENTORY.md
       - run: npm run build
       - run: git diff --exit-code -- dist/styles.css
-      - run: npm test -- --coverage.enabled --coverage.include='src/**/*.{ts,tsx}' --coverage.include='gallery/**/*.{ts,tsx}' --coverage.include=checks/policy.js --coverage.reporter=json
+      - run: npm test -- --coverage.enabled --coverage.include='src/**/*.{ts,tsx,svelte}' --coverage.include='gallery/**/*.{ts,tsx,svelte}' --coverage.include=checks/policy.js --coverage.reporter=json
       - run: |
           git worktree add --detach "$BASE_DIR" "$BASE_SHA"
           (cd "$BASE_DIR" && npm ci)
