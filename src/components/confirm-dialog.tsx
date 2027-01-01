@@ -81,6 +81,14 @@ export function ConfirmProvider({
   children: React.ReactNode;
 }): React.ReactElement {
   const [pending, setPending] = React.useState<PendingChoice | null>(null);
+  const queue = React.useRef<PendingChoice[]>([]);
+  React.useEffect(() => {
+    const requests = queue.current;
+    return () => {
+      setPending(null);
+      for (const request of requests.splice(0)) request.resolve(null);
+    };
+  }, []);
   // Three actions or more read as a menu: one per row, top to bottom, with
   // Cancel last and quiet. Fewer are a question, answered side by side.
   const isMenu = pending !== null && pending.actions.length >= 3;
@@ -88,7 +96,7 @@ export function ConfirmProvider({
   const choose = React.useCallback<ChooseFn>(
     (message, options) =>
       new Promise((resolve) => {
-        setPending({
+        const request: PendingChoice = {
           message,
           details: options.details,
           title: options.title ?? 'Are you sure?',
@@ -96,15 +104,17 @@ export function ConfirmProvider({
           actions: options.actions as ChoiceAction<string>[],
           cancelLabel: options.cancelLabel ?? 'Cancel',
           resolve: resolve as (answer: string | null) => void
-        });
+        };
+        if (queue.current.push(request) === 1) setPending(request);
       }),
     []
   );
 
   const settle = (answer: string | null): void => {
-    if (!pending) return;
+    if (queue.current[0] !== pending) return;
+    queue.current.shift();
     pending.resolve(answer);
-    setPending(null);
+    setPending(queue.current[0] ?? null);
   };
 
   // Radix answers Escape on its own, but confirm and dismiss have to work
@@ -116,6 +126,11 @@ export function ConfirmProvider({
     const handler = (event: KeyboardEvent) => {
       if (!isBindableEvent(event)) return;
       const action = actionForKey(shortcuts, 'dialog', event.key);
+      if (event.repeat && (action || ['Enter', 'Escape', ' '].includes(event.key))) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -129,7 +144,6 @@ export function ConfirmProvider({
     };
     window.addEventListener('keydown', handler, true);
     return () => window.removeEventListener('keydown', handler, true);
-    // `settle` only reads `pending` and `setPending`, both covered here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, shortcuts]);
 

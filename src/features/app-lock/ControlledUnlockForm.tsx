@@ -1,10 +1,13 @@
 import { ScanFace } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { secondsLeft } from './codeCooldown';
 import { CodePad } from './CodeSheet';
 
 export type UnlockControls = {
   known: boolean;
+  /** End of the native code cooldown in Unix milliseconds. */
+  retryAt?: number;
   code: boolean;
   face: boolean;
   name: string | null;
@@ -44,30 +47,48 @@ export function ControlledUnlockForm({
   const name = controls.name ?? 'Face ID';
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [wait, setWait] = useState(0);
+  const { retryAt = 0 } = controls;
+  const [previousRetry, setPreviousRetry] = useState(retryAt);
+  const [deadline, setDeadline] = useState(retryAt);
+  const [wait, setWait] = useState(() => secondsLeft(retryAt));
+  const updateDeadline = (next: number) => {
+    setDeadline(next);
+    setWait(secondsLeft(next));
+  };
+  if (previousRetry !== retryAt) {
+    setPreviousRetry(retryAt);
+    updateDeadline(retryAt);
+  }
   const [busy, setBusy] = useState(false);
   const asked = useRef(false);
 
+  const waiting = codeLock && wait > 0;
   useEffect(() => {
-    if (wait <= 0) return;
-    const timer = window.setTimeout(() => setWait((left) => left - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [wait]);
-
-  const waiting = wait > 0;
+    if (!waiting) return;
+    const timer = window.setInterval(() => setWait(secondsLeft(deadline)), 1000);
+    return () => window.clearInterval(timer);
+  }, [waiting, deadline]);
   useEffect(() => {
     if (!waiting) return;
     // iOS freezes the page's timers while the app is away; the iPhone's clock keeps counting.
+    let generation = 0;
     const refresh = () => {
       if (document.visibilityState !== 'visible') return;
+      const current = ++generation;
+      setWait(secondsLeft(deadline));
       lockApi
         .state()
-        .then((state) => setWait(state.wait))
+        .then((state) => {
+          if (current === generation) updateDeadline(Date.now() + state.wait * 1000);
+        })
         .catch((err: unknown) => logDeveloper(`The app lock did not say how long the wait still lasts: ${message(err)}`));
     };
     document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
-  }, [waiting, lockApi, logDeveloper]);
+    return () => {
+      generation++;
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [waiting, deadline, lockApi, logDeveloper]);
 
   const askBiometry = async () => {
     setError(null);
@@ -134,7 +155,7 @@ export function ControlledUnlockForm({
       const answer = await lockApi.check(code);
       setCode('');
       if (answer.ok) return onUnlocked();
-      setWait(answer.wait);
+      updateDeadline(Date.now() + answer.wait * 1000);
       // A wait says how long it lasts; it can run up to an hour.
       setError(answer.wait > 0 ? null : 'Wrong code.');
     } catch (err) {
@@ -157,8 +178,11 @@ export function ControlledUnlockForm({
 
   return (
     <>
-      <p className="app-lock-message" role={error || wait > 0 ? 'alert' : undefined}>
-        {error ?? (wait > 0 ? `Too many wrong codes. Try again in ${waitText(wait)}.` : codeLock ? 'Enter your code.' : null)}
+      <p className="app-lock-message" role={error || waiting ? 'alert' : undefined}>
+        {error}
+        {error && waiting && ' '}
+        {waiting && `Too many wrong codes. Try again in ${waitText(wait)}.`}
+        {!error && !waiting && codeLock && 'Enter your code.'}
       </p>
       {codeLock ? (
         <CodePad

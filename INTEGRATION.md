@@ -131,3 +131,19 @@ Initial budgets (scelta dell'agente, da confermare) allow 10% packed size growth
 Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or update a consumer dependency.
 
 For local browser comparisons, build both galleries with `npx vite build --config gallery.config.ts` in their respective checkouts. Set `BASE_DIR` to the absolute base checkout path and `TIMING_FILE` to a writable temporary file. With Playwright Firefox installed, run `REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all` and then `npm run check:browser -- --update-snapshots=none` with the same WIDTH and MODE.
+
+### Concurrent prompts and code cooldowns
+
+The owner requested both fixes. The agent chose arrival order for overlapping
+confirmations. Each answer applies to one request. Unmounting the provider
+cancels the remaining requests. Holding Enter cannot accept the next prompt.
+
+Pass the optional `controls.retryAt` as a Unix timestamp in milliseconds.
+Derive it from the validated remaining seconds on each native state or code
+check response. Use zero when there is no wait. The standalone adapter
+does this automatically via `createCodeCooldown` from
+`lus-design/helpers/features/app-lock/codeCooldown`. Track state and check
+requests when starting them. Reset after a successful biometric unlock or
+code change if the host clears the delay. A late reply cannot replace a
+newer result. Reopening the form uses the time left. The host
+still decides whether a code is accepted. No extra native call is needed.
