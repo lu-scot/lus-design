@@ -8,11 +8,11 @@ import { UnlockForm } from './UnlockForm';
 import { CodePad } from './CodeSheet';
 import { ControlledAppLockScreen } from './ControlledAppLockScreen';
 import { ControlledAppLockSetting } from './ControlledAppLockSetting';
-import { setLockAction, useAppLockStore } from './appLock';
+import { lockApi, setLockAction, useAppLockStore } from './appLock';
 
 function fixture() {
   return {
-    known: true, code: true, face: false, name: 'Touch ID' as string | null,
+    retryAt: 0, known: true, code: true, face: false, name: 'Touch ID' as string | null,
     minDigits: 2, maxDigits: 3, lockAfterMs: 120000,
     setLocks: vi.fn(), logDeveloper: vi.fn(),
     lockApi: {
@@ -48,7 +48,7 @@ const text = () => document.body.textContent;
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout'] });
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout'] });
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
   controls = fixture();
@@ -294,4 +294,98 @@ it('waits for the foreground if the lock gets hidden before the request', async 
   await visibility();
   await act(() => vi.advanceTimersByTimeAsync(40));
   expect(controls.lockApi.biometric).toHaveBeenCalledOnce();
+});
+
+it('restores a native cooldown even after the form opens and expires it across remounts', async () => {
+  vi.useFakeTimers();
+  await show();
+  const retryAt = Date.now() + 61000;
+  controls = { ...controls, retryAt };
+  await show();
+  expect(text()).toContain('2 min');
+  await type('12');
+  await click('Unlock');
+  expect(controls.lockApi.check).not.toHaveBeenCalled();
+  await act(() => root.render(null));
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  await show();
+  expect(text()).toContain('1 min');
+  for (let i = 0; i < 60; i++) await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(text()).toContain('Enter your code');
+});
+
+it('keeps the native deadline across standalone form openings', async () => {
+  setLockAction(async () => ({ code: true, face: false, biometry: 'none', wait: 120 }));
+  useAppLockStore.setState({ known: true, code: true, locked: true });
+  await lockApi.state();
+  await act(() => root.render(<AppLockScreen />));
+  expect(text()).toContain('2 min');
+});
+
+it('ignores a delayed state response after a wrong code and clears the deadline on reset', async () => {
+  const previous = Promise.withResolvers<unknown>();
+  setLockAction(async action => action === 'state' ? previous.promise : { ok: false, wait: 120 });
+  const read = lockApi.state();
+  const deadline = () => useAppLockStore.getState().retryAt;
+  await lockApi.check('1234');
+  const current = deadline();
+  previous.resolve({ code: true, face: false, biometry: 'none', wait: 0 });
+  expect((await read).wait).toBe(120);
+  expect(deadline()).toBe(current);
+  await lockApi.biometric();
+  expect(deadline()).toBe(current);
+  await lockApi.clear();
+  expect(deadline()).toBe(0);
+  await lockApi.check('1234');
+  await lockApi.set('2345');
+  expect(deadline()).toBe(0);
+  await lockApi.check('2345');
+  setLockAction(async () => ({ ok: true }));
+  await lockApi.biometric();
+  expect(deadline()).toBe(0);
+});
+
+it('shows the remaining wait alongside biometric failure and catches up after sleep', async () => {
+  vi.useFakeTimers();
+  controls.face = true;
+  controls.retryAt = Date.now() + 120000;
+  controls.lockApi.biometric.mockResolvedValue({ ok: false });
+  controls.lockApi.state.mockRejectedValue(new Error('Unavailable'));
+  await show();
+  await click('Unlock with Touch ID');
+  expect(text()).toContain('Touch ID did not unlock');
+  expect(text()).toContain('2 min');
+  vi.setSystemTime(Date.now() + 130000);
+  await visibility();
+  await type('12');
+  await click('Unlock');
+  expect(onUnlocked).toHaveBeenCalledOnce();
+});
+
+it('discards a late reply when an older host restores a store without a deadline', async () => {
+  const pending = Promise.withResolvers<unknown>();
+  setLockAction(async action => action === 'state' ? pending.promise : {});
+  const read = lockApi.state();
+  await lockApi.clear();
+  useAppLockStore.setState({ retryAt: undefined });
+  pending.resolve({ code: true, face: false, biometry: 'none', wait: 120 });
+  expect((await read).wait).toBe(0);
+});
+
+it('keeps a newer host deadline when an older foreground response arrives', async () => {
+  const pending = Promise.withResolvers<{ wait: number }>();
+  controls.lockApi.state.mockReturnValue(pending.promise);
+  controls.retryAt = Date.now() + 30000;
+  await show();
+  await visibility();
+  controls.retryAt = Date.now() + 120000;
+  await show();
+  await act(async () => pending.resolve({ wait: 0 }));
+  expect(text()).toContain('2 min');
+});
+
+it('rejects synchronous bridge failures through the lock promises', async () => {
+  setLockAction(() => { throw new Error('Unavailable'); });
+  await expect(lockApi.state()).rejects.toThrow('Unavailable');
+  await expect(lockApi.check('1234')).rejects.toThrow('Unavailable');
 });

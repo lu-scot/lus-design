@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { create } from 'zustand';
 
+import { createCodeCooldown } from './codeCooldown';
 import { isAndroidApp, isIos } from '../../lib/platform';
 import { logDeveloper } from '../../lib/windowErrorLog';
 
@@ -28,20 +29,31 @@ export const lockAvailable = (): boolean => !!lock && (isIos() || isAndroidApp()
 
 const call = (action: string, code?: string) => lock ? lock(action, code) : Promise.reject(new Error('Provide a lock action first'));
 
+const cooldown = createCodeCooldown(
+  () => useAppLockStore.getState().retryAt ?? 0,
+  retryAt => useAppLockStore.setState({ retryAt })
+);
+
 export const lockApi = {
-  state: async () => stateSchema.parse(await call('state')),
+  state: async () => cooldown.track(call('state').then(value => stateSchema.parse(value))),
   set: async (code: string) => {
     await call('set', code);
+    cooldown.reset();
   },
-  check: async (code: string) => checkSchema.parse(await call('check', code)),
+  check: async (code: string) => cooldown.track(call('check', code).then(value => checkSchema.parse(value))),
   clear: async () => {
     await call('clear');
+    cooldown.reset();
   },
   /** Turning Face ID on needs a Face ID that just worked: call `biometric` first. */
   setFace: async (on: boolean) => {
     await call(on ? 'faceOn' : 'faceOff');
   },
-  biometric: async () => biometricSchema.parse(await call('biometric')),
+  biometric: async () => {
+    const result = biometricSchema.parse(await call('biometric'));
+    if (result.ok) cooldown.reset();
+    return result;
+  },
   /** Seconds the app last spent in the background, on a clock the person cannot set. */
   away: async () => awaySchema.parse(await call('away')).away
 };
@@ -59,6 +71,7 @@ export const useAppLockStore = create<
     known: boolean;
     locked: boolean;
     pendingChecks: number;
+    retryAt?: number;
     biometry: Biometry;
     setLocks: (locks: Partial<Locks>) => void;
     setBiometry: (biometry: Biometry) => void;
@@ -72,6 +85,7 @@ export const useAppLockStore = create<
   known: false,
   locked: hinted(),
   pendingChecks: 0,
+  retryAt: 0,
   biometry: 'none',
   setLocks: (locks) => {
     const next = { code: locks.code ?? get().code, face: locks.face ?? get().face };
