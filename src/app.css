@@ -2245,6 +2245,20 @@ html.panel-over-keyboard #root {
 }
 
 /* In a settings row the field shares a phone's width with its button and help, so it shrinks. */
+.file-detail-tags .gallery-tag-search {
+  display: block;
+  min-width: 0;
+}
+
+.file-detail-tags .gallery-tag-suggestions {
+  position: static;
+}
+
+.file-detail-tags .flex:has(> .gallery-tag-search) {
+  align-items: flex-start;
+}
+
+
 .settings-section > form > .gallery-tag-search {
   min-width: 0;
 }
@@ -5691,8 +5705,8 @@ body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
   /* Holds its hidden radio, like .appearance-accent. */
   position: relative;
   display: grid;
-  /* Centred under a longer label, the first icon would leave the page's left edge. */
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
   gap: 0.5rem;
   color: hsl(var(--muted-foreground));
   font-size: 0.75rem;

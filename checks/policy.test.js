@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { growth, removed, uncovered } from './policy.js';
+import { draftTag, growth, removed, uncovered } from './policy.js';
 
 it('distinguishes uncovered changes from deletions and non-executable lines', () => {
   const patch = '+++ b/src/file.ts\n@@ -1 +2,3 @@\n-old\n+ok\n+bad\n+}\n@@ -7 +9 @@\n+bad';
@@ -22,4 +22,14 @@ it('rejects missed branches even if a statement on the same line ran', async () 
     branchMap:[{locations:[{start},{start}]}], b:[[5,0]]
   });
   expect(counts).toEqual({4:2,12:0});
+});
+
+it('matches a draft to the package and requires exact approval for a major', () => {
+  expect(draftTag('v1.2.3', '1.2.4', 'patch')).toBe('v1.2.4');
+  expect(draftTag('v1.2.3', '1.3.0', 'minor')).toBe('v1.3.0');
+  expect(draftTag('v1.2.3', '2.0.0', 'major', 'v2.0.0')).toBe('v2.0.0');
+  expect(() => draftTag('v1.2.3', '2.0.0', 'major', 'v3.0.0')).toThrow(/Confirm/);
+  expect(() => draftTag('v1.2.3', '1.2.3', 'patch')).toThrow(/package/);
+  expect(() => draftTag('v1.2.3', '1.3.0', 'major')).toThrow(/package/);
+  expect(() => draftTag('preview', '1.3.0', 'minor')).toThrow(/previous/);
 });

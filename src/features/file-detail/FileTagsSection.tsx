@@ -1,5 +1,7 @@
 import { Pencil, RefreshCw } from 'lucide-react';
 
+import { useId } from 'react';
+import { TagSearchInput } from '../library/TagSearchInput';
 import type { TagEntry, TagGroup } from './fileDetailTypes';
 import { TagCategorySelect } from './TagCategorySelect';
 import { TagPills } from './TagPills';
@@ -59,6 +61,7 @@ export function FileTagsSection({
   onRemoveTag,
   onSelectTag
 }: FileTagsSectionProps) {
+  const inputId = useId();
   const busy = active && loading;
   return (
     <>
@@ -94,22 +97,15 @@ export function FileTagsSection({
           </div>
         </div>
         <div className="flex flex-wrap gap-2 items-center mb-2">
-          <input
-            className="form-control form-control-sm bg-background text-foreground border-secondary"
-            style={{ maxWidth: 220 }}
+          <label htmlFor={inputId} className="visually-hidden">Tag name</label>
+          <TagSearchInput
+            id={inputId}
+            singleTag
             placeholder="Add tag"
-            aria-label="Tag name"
-            name="manual-tag"
-            type="text"
-            autoComplete="off"
+            scope="vocabulary"
             value={active ? manualTagInput : ''}
-            onChange={(event) => onManualTagInputChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                onAddManualTag();
-              }
-            }}
+            onChange={onManualTagInputChange}
+            onSubmit={onAddManualTag}
           />
           <TagCategorySelect value={manualTagCategory} onChange={onManualTagCategoryChange} />
           <button

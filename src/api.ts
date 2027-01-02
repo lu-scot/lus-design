@@ -667,6 +667,8 @@ export function configureViews(options: {
   queueReads = options.queueReads;
 }
 
+export const canSuggestTags = () => Boolean(actions.suggestTags);
+
 export const api = new Proxy<Actions>({} as Actions, {
   get(_, key: keyof Actions) {
     return (...args: unknown[]) => {

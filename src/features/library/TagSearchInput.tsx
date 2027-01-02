@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { activeTagTerm, replaceActiveTagTerm } from './tagInputTokens';
 
-import { api, type TagSuggestion } from '../../api';
+import { api, canSuggestTags, type TagSuggestion } from '../../api';
 
 // Short enough not to show, long enough to skip a request for a fast keystroke.
 const SUGGEST_DEBOUNCE_MS = 50;
@@ -24,6 +24,7 @@ export function TagSearchInput({
   onChange,
   placeholder,
   id = 'gallery-tag-search',
+  singleTag = false,
   scope,
   onSubmit,
   onClear,
@@ -35,6 +36,8 @@ export function TagSearchInput({
   placeholder: string;
   /** Distinct per mount: two boxes sharing one id break their labels. */
   id?: string;
+  /** The editor accepts a single name, never a search expression. */
+  singleTag?: boolean;
   scope?: 'library' | 'vocabulary';
   /** Enter with no suggestion highlighted. */
   onSubmit?: () => void;
@@ -52,6 +55,7 @@ export function TagSearchInput({
   const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [open, setOpen] = useState(false);
+  const picked = useRef<string | null>(null);
   const [caret, setCaret] = useState(0);
   const blurTimerRef = useRef<number | null>(null);
 
@@ -66,8 +70,9 @@ export function TagSearchInput({
 
   useEffect(() => {
     setSuggestionError(null);
+    if (value !== picked.current) picked.current = null;
     const term = activeTagTerm(value, caret);
-    if (!term) {
+    if (!term || picked.current === value || (singleTag && !canSuggestTags())) {
       setSuggestions([]);
       return;
     }
@@ -78,6 +83,7 @@ export function TagSearchInput({
       api
         .suggestTags(term.query, { signal: controller.signal, scope })
         .then((result) => {
+          if (controller.signal.aborted) return;
           setSuggestions(result.suggestions);
           setHighlighted(0);
         })
@@ -91,10 +97,11 @@ export function TagSearchInput({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [value, caret, scope, retry]);
+  }, [value, caret, scope, retry, singleTag]);
 
   const apply = (tag: string) => {
-    const next = replaceActiveTagTerm(value, caret, tag);
+    const next = singleTag ? { value: tag, caret: tag.length } : replaceActiveTagTerm(value, caret, tag);
+    if (singleTag) picked.current = tag;
     (onPick ?? onChange)(next.value);
     setSuggestions([]);
     setOpen(false);
@@ -159,7 +166,7 @@ export function TagSearchInput({
       <input
         ref={inputRef}
         id={id}
-        name="tags"
+        name={singleTag ? 'manual-tag' : 'tags'}
         type="text"
         className={`form-control form-control-sm bg-background text-foreground border-secondary gallery-control-search-input${value && onClear ? ' has-clear' : ''}`}
         placeholder={placeholder}
@@ -171,6 +178,8 @@ export function TagSearchInput({
         aria-activedescendant={visible && active >= 0 ? `${id}-suggestion-${active}` : undefined}
         autoComplete="off"
         onChange={(event) => {
+          picked.current = null;
+          setSuggestions([]);
           onChange(event.target.value);
           syncCaret(event.target);
           setBrowsed(false);
@@ -239,6 +248,7 @@ export function TagSearchInput({
               <button
                 type="button"
                 role="option"
+                tabIndex={-1}
                 id={`${id}-suggestion-${index}`}
                 aria-selected={index === active}
                 className={`gallery-tag-suggestion${

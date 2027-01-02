@@ -32,3 +32,19 @@ export function countsByLine({ statementMap, s, fnMap, f, branchMap, b }) {
   }
   return counts;
 }
+
+export function draftTag(previous, version, change, approval) {
+  const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(previous);
+  if (!match) throw new Error('Expected the previous stable release tag, vMAJOR.MINOR.PATCH');
+  const [, major, minor, patch] = match.map(Number);
+  const next = {
+    patch: [major, minor, patch + 1],
+    minor: [major, minor + 1, 0],
+    major: [major + 1, 0, 0]
+  }[change];
+  if (!Array.isArray(next) || next.join('.') !== version)
+    throw new Error('The package version must match the next release for the selected change');
+  if (change === 'major' && approval !== 'v' + version)
+    throw new Error('Confirm the major release by entering its exact tag');
+  return 'v' + version;
+}

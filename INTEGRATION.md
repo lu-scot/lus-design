@@ -238,7 +238,13 @@ Firefox compares the base and candidate galleries at 390, 790 and 1280 CSS pixel
 
 The checks allow 10% packed size growth and 50% median gallery navigation time growth against the base on the same runner. The timing budget allows for shared runner variability. These are regression indicators, not absolute performance targets.
 
-Keep consumers pinned. Use patch versions for compatible fixes, minor versions for additive features and major versions for breaking changes. Review breaking changes and their migration path explicitly. Checks never publish a release or change the version pinned in an app repository.
+The owner chose to ship one behaviour per revision. Keep each consumer pinned until it is ready to adopt the whole update. Review the migration path before merging changes that require edits in consumers.
+
+- **PATCH** fixes a defect, adjusts presentation or changes internals without a new capability. Centering Quick Button labels is a patch.
+- **MINOR** adds a compatible capability that works on update. For example, the file tag field now completes names from the vocabulary. Choosing a suggestion fills the field and retains the category. Add saves the tag. Hosts without a suggestion service retain manual entry.
+- **MAJOR** requires explicit owner approval for a breaking change or a substantial redesign. Document what each affected app must change.
+
+Update the package and lockfile version together before merging. On main, the owner runs **Design** and selects the change from the latest published release. The default runs checks only. Manual runs compare against the latest published release. Review visual differences before entering the exact commit SHA for visual approval. For a major, enter the new tag as confirmation. The package, registered consumers and browser checks must all pass on the same revision. The workflow rejects a stale commit, wrong version or existing release or tag. It creates a draft for owner review. Only the owner publishes it. Update each app’s pin and lockfile separately after checking its screens.
 
 For local browser comparisons, build both galleries with `npx vite build --config gallery.config.ts` in their respective checkouts. Set `BASE_DIR` to the absolute base checkout path and `TIMING_FILE` to a writable temporary file. With Playwright Firefox installed, run `REFERENCE=yes npm run check:browser -- -g compare --update-snapshots=all` and then `npm run check:browser -- --update-snapshots=none` with the same WIDTH and MODE.
 

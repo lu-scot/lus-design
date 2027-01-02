@@ -3,14 +3,50 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Create a release draft after all checks pass
+        type: choice
+        default: checks
+        options: [checks, patch, minor, major]
+      approve_visual:
+        description: To accept reviewed visual changes on a manual run, enter the exact commit SHA
+        type: string
+        required: false
+      approve_major:
+        description: For a major release, confirm the exact tag (for example v2.0.0)
+        type: string
+        required: false
 permissions:
   contents: read
   issues: read
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
   BASE_DIR: ${{ github.workspace }}/../reference
 jobs:
+  reference:
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.reference.outputs.base }}
+      tag: ${{ steps.reference.outputs.tag }}
+    steps:
+      - id: reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$PR_BASE" ]]; then
+            echo "base=$PR_BASE" >> "$GITHUB_OUTPUT"
+          else
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "base=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+          fi
   package:
+    needs: reference
+    env:
+      BASE_SHA: ${{ needs.reference.outputs.base }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,6 +132,9 @@ jobs:
           npm test
           npm run build
   browser:
+    needs: reference
+    env:
+      BASE_SHA: ${{ needs.reference.outputs.base }}
     strategy:
       fail-fast: false
       matrix:
@@ -143,9 +182,44 @@ jobs:
         env:
           WIDTH: ${{ matrix.width }}
           MODE: ${{ matrix.mode }}
-          APPROVED: ${{ steps.approval.outputs.approved }}
+          APPROVED: ${{ steps.approval.outputs.approved || (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.approve_visual == github.sha && 'yes') }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: diff-${{ matrix.width }}-${{ matrix.mode }}
           path: test-results/
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.release != 'checks' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    needs: [reference, package, consumer, browser]
+    runs-on: ubuntu-latest
+    concurrency: design-release-draft
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create an unpublished draft for the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.reference.outputs.tag }}
+          CHANGE: ${{ inputs.release }}
+          APPROVAL: ${{ inputs.approve_major }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$PREVIOUS" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          tag=$(node --input-type=module <<'JS'
+          import { draftTag } from './checks/policy.js';
+          import { readFileSync } from 'node:fs';
+          const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+          const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          if (lock.version !== version || lock.packages[''].version !== version)
+            throw new Error('Update the package and lockfile versions together');
+          console.log(draftTag(process.env.PREVIOUS, version, process.env.CHANGE, process.env.APPROVAL));
+          JS
+          )
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --slurp | jq -e --arg tag "$tag" 'all(.[][]; .tag_name != $tag)'
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" | jq -e --arg tag "refs/tags/$tag" 'all(.[]; .ref != $tag)'
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Lu’s Design ${tag#v}" --generate-notes --notes-start-tag "$PREVIOUS"
