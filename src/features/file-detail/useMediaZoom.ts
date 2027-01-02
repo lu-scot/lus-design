@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
   DOUBLE_TAP_ZOOM,
@@ -57,9 +57,23 @@ const NOTCH = 'data-zoom-notch';
  */
 export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const [zoom, setZoom] = useState<ZoomState>(NO_ZOOM);
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
+  const [zoomed, setZoomed] = useState(false);
+  const zoomRef = useRef<ZoomState>(NO_ZOOM);
+  const transform = zoomed ? zoomTransform(zoomRef.current) : undefined;
+  useLayoutEffect(() => {
+    // A concurrent render can commit an older transform after a newer touch.
+    const latest = isZoomed(zoomRef.current) ? zoomTransform(zoomRef.current) : undefined;
+    if (latest !== transform) wrapRef.current?.style.setProperty('--file-detail-zoom', latest ?? 'none');
+  });
+  // A move must reach the media before React renders the surrounding panel.
+  const setZoom = useCallback((update: ZoomState | ((state: ZoomState) => ZoomState)) => {
+    const current = zoomRef.current;
+    const next = typeof update === 'function' ? update(current) : update;
+    const active = isZoomed(next);
+    zoomRef.current = next;
+    wrapRef.current?.style.setProperty('--file-detail-zoom', active ? zoomTransform(next) : 'none');
+    if (active !== isZoomed(current)) setZoomed(active);
+  }, []);
   // Every pointer pressed on the picture, by id, at its last position.
   const pointersRef = useRef(new Map<number, Point>());
   const pinchRef = useRef<Pinch | null>(null);
@@ -69,7 +83,7 @@ export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
     pointersRef.current.clear();
     pinchRef.current = null;
     wrapRef.current?.removeAttribute(NOTCH);
-  }, [enabled, resetKey]);
+  }, [enabled, resetKey, setZoom]);
 
   // The browser decodes a very large picture in full only once it is enlarged, which held the first
   // zoom for a tenth of a second. Computers only: a phone has less memory for the decoded copy.
@@ -115,7 +129,7 @@ export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
     };
     wrap.addEventListener('wheel', onWheel, { passive: false });
     return () => wrap.removeEventListener('wheel', onWheel);
-  }, [enabled]);
+  }, [enabled, setZoom]);
 
   const onPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -179,7 +193,7 @@ export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
         panBy(current, { x: to.x - from.x, y: to.y - from.y }, rect)
       );
     },
-    []
+    [setZoom]
   );
 
   const onPointerEnd = useCallback(
@@ -199,7 +213,7 @@ export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
     []
   );
 
-  const reset = useCallback(() => setZoom(NO_ZOOM), []);
+  const reset = useCallback(() => setZoom(NO_ZOOM), [setZoom]);
 
   /** Zooms in on the point of the picture under `client` (screen coordinates), in fullscreen. */
   const zoomInOn = useCallback(
@@ -215,13 +229,13 @@ export const useMediaZoom = (enabled: boolean, resetKey: string | null) => {
         )
       );
     },
-    [enabled]
+    [enabled, setZoom]
   );
 
   return {
     wrapRef,
-    zoomed: isZoomed(zoom),
-    transform: isZoomed(zoom) ? zoomTransform(zoom) : undefined,
+    zoomed,
+    transform,
     reset,
     zoomInOn,
     handlers: {

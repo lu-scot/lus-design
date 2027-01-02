@@ -156,6 +156,12 @@ Import each component from its own file under
 
 ## Menu and gallery with host state
 
+The owner chose a shared fullscreen zoom handler for file and post viewers.
+Attach the hook’s ref and handlers to the media wrapper. Keep the wrapper
+mounted during a gesture. The hook updates `--file-detail-zoom` directly
+while moving and reports changes to zoomed state to React. Changing the
+item key or leaving fullscreen resets the transform.
+
 The owner keeps routing, search, update checks and saved reading positions
 in the host. The gallery examples still use the connected `AppMenu` and
 `VirtualGalleryMasonry`. Search for their controlled variants to see the imports.
