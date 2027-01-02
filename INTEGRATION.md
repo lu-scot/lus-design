@@ -273,3 +273,7 @@ still decides whether a code is accepted. No extra native call is needed.
 ## Attribution
 
 The original React components came from [GoonCave](https://github.com/lu-scot/gooncave/tree/4830c1321cae5f8276b906852e88dbdc5e3492b8/frontend/src). The source retains the upstream [GPL license](LICENSE). See [site logo credits](public/site-logos/README.md) for individual marks. The bundled typeface is Bricolage Grotesque, distributed under the [SIL Open Font License](FONT-LICENSE).
+
+## Landscape cutouts
+
+Use a full-width `.app-frame` with `viewport-fit=cover`. Its background extends behind the camera. Page content, drawer links and floating controls respect the horizontal safe area. Native hosts can supply `--cutout-left` and `--cutout-right` in CSS pixels on the root when the browser lacks these values. The larger inset wins on each side. The host controls status bar visibility. Portrait and bottom spacing stay unchanged.

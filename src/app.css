@@ -470,6 +470,27 @@
 }
 
 /* The iPhone app's web view fills the screen, so the top clears the status bar. */
+:root {
+  --screen-left: env(safe-area-inset-left, 0px);
+  --screen-right: env(safe-area-inset-right, 0px);
+}
+
+@media (orientation: landscape) {
+  :root {
+    --screen-left: max(env(safe-area-inset-left, 0px), var(--cutout-left, 0px));
+    --screen-right: max(env(safe-area-inset-right, 0px), var(--cutout-right, 0px));
+  }
+
+  .app-frame {
+    padding-left: var(--screen-left);
+    padding-right: var(--screen-right);
+  }
+
+  .app-menu-drawer .app-menu-body {
+    padding-left: calc(0.75rem + var(--screen-left));
+  }
+}
+
 .page-shell {
   width: 100%;
   max-width: none;
@@ -1198,7 +1219,7 @@ html.has-window-controls:not(:has(.file-detail-frame.is-fullscreen)) body::after
 .search-lens {
   position: fixed;
   z-index: 500;
-  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  right: max(var(--corner-button-edge), var(--screen-right));
   bottom: var(--corner-button-edge);
   display: flex;
   align-items: center;
@@ -1265,7 +1286,7 @@ html.has-window-controls:not(:has(.file-detail-frame.is-fullscreen)) body::after
 .search-lens-actions {
   position: fixed;
   z-index: 500;
-  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + var(--floating-button-size) + 0.5rem);
+  right: calc(max(var(--corner-button-edge), var(--screen-right)) + var(--floating-button-size) + 0.5rem);
   bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--floating-action-size)) / 2);
   display: flex;
   gap: 0.5rem;
@@ -2831,7 +2852,7 @@ html.panel-over-keyboard #root {
   --file-detail-overlay-radius: calc(var(--file-detail-overlay-size) / 2);
   position: fixed;
   z-index: 600;
-  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  right: max(var(--corner-button-edge), var(--screen-right));
   bottom: var(--corner-button-edge);
   display: flex;
   align-items: center;
@@ -2848,7 +2869,7 @@ body:has(.file-detail-frame.is-fullscreen) > .phone-actions {
   --file-detail-overlay-size: var(--media-button-size);
   --file-detail-overlay-radius: calc(var(--media-button-size) / 2);
   z-index: 10000;
-  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + var(--media-button-size)) / 2 + var(--file-detail-overlay-gap));
+  right: calc(max(var(--corner-button-edge), var(--screen-right)) + (var(--floating-button-size) + var(--media-button-size)) / 2 + var(--file-detail-overlay-gap));
   bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--media-button-size)) / 2);
 }
 
@@ -2877,7 +2898,7 @@ body:has(.file-detail-frame.is-fullscreen) > .phone-actions .file-detail-overlay
 
 /* The video bar stops short of the More actions button too. */
 body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
-  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + 3 * var(--media-button-size)) / 2 + 2 * var(--file-detail-overlay-gap));
+  right: calc(max(var(--corner-button-edge), var(--screen-right)) + (var(--floating-button-size) + 3 * var(--media-button-size)) / 2 + 2 * var(--file-detail-overlay-gap));
 }
 
 /* The page scrolls under these: only the icon fades, or the tags would show through. */
@@ -3017,7 +3038,7 @@ body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
    views sits (.phone-actions), so leaving fullscreen keeps the thumb still. */
 .file-detail-frame.is-fullscreen > .file-detail-fullscreen-btn {
   z-index: 10000;
-  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
+  right: calc(max(var(--corner-button-edge), var(--screen-right)) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
   bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
 }
 
@@ -4552,8 +4573,8 @@ body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
 
 /* Beside the exit button, at its height. */
 .file-detail-frame.is-fullscreen .video-controls {
-  left: max(var(--corner-button-edge), env(safe-area-inset-left));
-  right: calc(max(var(--corner-button-edge), env(safe-area-inset-right)) + (var(--floating-button-size) + var(--file-detail-overlay-size)) / 2 + var(--file-detail-overlay-gap));
+  left: max(var(--corner-button-edge), var(--screen-left));
+  right: calc(max(var(--corner-button-edge), var(--screen-right)) + (var(--floating-button-size) + var(--file-detail-overlay-size)) / 2 + var(--file-detail-overlay-gap));
   bottom: calc(var(--corner-button-edge) + (var(--floating-button-size) - var(--file-detail-overlay-size)) / 2);
 }
 
@@ -5874,18 +5895,18 @@ body:has(> .phone-actions) .file-detail-frame.is-fullscreen .video-controls {
 
 /* Over the page, under menus and dialogs, like the phone actions. */
 .selection-bar {
-  --selection-bar-left: max(var(--corner-button-edge), env(safe-area-inset-left));
+  --selection-bar-left: max(var(--corner-button-edge), var(--screen-left));
   position: fixed;
   z-index: 600;
   /* Bottom right, on the row of the corner buttons it hides. */
-  right: max(var(--corner-button-edge), env(safe-area-inset-right));
+  right: max(var(--corner-button-edge), var(--screen-right));
   bottom: var(--corner-button-edge);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   width: max-content;
   height: var(--floating-button-size);
-  max-width: calc(100vw - var(--selection-bar-left) - max(var(--corner-button-edge), env(safe-area-inset-right)));
+  max-width: calc(100vw - var(--selection-bar-left) - max(var(--corner-button-edge), var(--screen-right)));
   /* The last button sits as far from the end as from the top and bottom, so their curves
      share a centre. */
   padding: 0 calc((var(--floating-button-size) - var(--floating-action-size)) / 2) 0 1rem;
